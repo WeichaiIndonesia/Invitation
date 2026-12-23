@@ -63,8 +63,8 @@
     "text": "WEICHAI|{event_id}|{no}|{company}"
   },
   "captions": {
-    "en": "Dear {company},\n\nWe are pleased to invite you to the {event} on {date} at Angke Heritage PIK 2, Jakarta (14:30 – 21:00). Please find your invitation attached.\n\nWe look forward to welcoming you.\n\nBest regards,\nWeichai Indonesia",
-    "id": "Kepada Yth. {company},\n\nDengan hormat, kami mengundang Bapak/Ibu untuk hadir di {event} pada {date} di Angke Heritage PIK 2, Jakarta (14.30 – 21.00 WIB). Undangan terlampir.\n\nKami nantikan kehadiran Bapak/Ibu.\n\nSalam hormat,\nWeichai Indonesia",
-    "zh": "尊敬的{company}：\n\n诚挚邀请您于{date}出席在雅加达 Angke Heritage PIK 2 举办的{event}（14:30 – 21:00）。邀请函请见附件。\n\n期待您的光临！\n\n潍柴印尼"
+    "en": "Dear {company},\n\nWe are delighted to invite you to {event}, taking place on {date}, 14:30 – 21:00, at Angke Heritage PIK 2, Jakarta.\n\nPlease find your personal invitation attached.\n\nWe look forward to welcoming you.\n\nKind regards,\nWeichai Indonesia",
+    "id": "Kepada Yth.\n{company}\ndi tempat\n\nDengan hormat,\n\nKami dengan senang hati mengundang Bapak/Ibu untuk hadir dalam acara {event} yang akan diselenggarakan pada:\n\nHari/tanggal : {date}\nWaktu : 14.30 – 21.00 WIB\nTempat : Angke Heritage PIK 2, Jakarta\n\nBersama pesan ini, kami lampirkan undangan resmi untuk Bapak/Ibu.\n\nKami sangat menantikan kehadiran Bapak/Ibu.\n\nHormat kami,\nWeichai Indonesia",
+    "zh": "尊敬的{company}：\n\n您好！我们诚挚地邀请您出席{event}。\n\n时间：{date} 14:30 – 21:00\n地点：雅加达 Angke Heritage PIK 2\n\n随信附上您的专属邀请函，敬请查收。\n\n期待您的光临！\n\n潍柴印尼"
   }
 }

@@ -125,6 +125,17 @@
   #adminPanel{border-color:#ffb3d1}
   .thumbs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   .th .cap{min-height:30px}
+
+  .topright{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .langsw{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .langsw button{border:0;border-radius:0;padding:6px 14px;font-weight:600;color:var(--muted);background:#fff}
+  .langsw button + button{border-left:1px solid var(--line)}
+  .langsw button.on,.langsw button.on:hover{background:linear-gradient(90deg,var(--accent2),var(--accent));color:#fff}
+  .editbar{background:#f6f2fb;border:1px solid #d9cdeb;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13px;display:block}
+  .ebtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ebtop > span{flex:1;min-width:140px}
+  .syntax code{font-size:12px}
+  td.nw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -309,7 +320,7 @@
             <div class="tablewrap" id="listView" hidden>
               <table><thead id="thead"></thead><tbody id="rows"></tbody></table>
             </div>
-            <p class="hint" data-i18n-html="gridHint">Click an invitation to see it big on the left and edit it. The number (#) is used for Range and for {no}. <b style="color:#d9534f">Red</b> = text too small for the design.</p>
+            <p class="hint" id="gridHintP"></p>
           </div>
           <div id="status" role="status"></div>
         </div>
@@ -414,12 +425,12 @@
       </div>
     </section>
   </div>
-  <footer class="wm">Weichai · OOH26OSN <span class="ver">· v2 · 2026-12-23</span></footer>
+  <footer class="wm">Weichai · OOH26OSN <span class="ver">· v2.1 · 2026-12-23</span></footer>
 </div>
 <script>
 (function(){
   'use strict';
-  var VERSION = 'v2 · 2026-12-23';
+  var VERSION = 'v2.1 · 2026-12-23';
 
   /* ======================= UI text: EN / 中文 / ID ======================= */
   var I18N = {
@@ -499,6 +510,9 @@
     gridHint: ['Click an invitation to see it big on the left and edit it. The number (#) is used for Range and for {no}. <b style="color:#d9534f">Red</b> = text too small for the design.',
                '点击邀请函可在左侧放大预览并编辑。编号（#）用于“范围”和 {no}。<b style="color:#d9534f">红色</b> = 文字对设计来说太小。',
                'Klik undangan untuk melihatnya besar di kiri dan mengeditnya. Nomor (#) dipakai untuk Rentang dan {no}. <b style="color:#d9534f">Merah</b> = teks terlalu kecil untuk desainnya.'],
+    gridHintA: ['Click an invitation to see it big in the preview above and edit it. The number (#) is used for Range and for {no}. <b style="color:#d9534f">Red</b> = text too small for the design.',
+                '点击邀请函可在上方预览中放大查看并编辑。编号（#）用于“范围”和 {no}。<b style="color:#d9534f">红色</b> = 文字对设计来说太小。',
+                'Klik undangan untuk melihatnya besar di preview di atas dan mengeditnya. Nomor (#) dipakai untuk Rentang dan {no}. <b style="color:#d9534f">Merah</b> = teks terlalu kecil untuk desainnya.'],
     copyMsg: ['Copy msg', '复制消息', 'Salin pesan'],
     pOutput: ['Output', '输出', 'Output'],
     scale: ['Size', '尺寸', 'Ukuran'],
@@ -1587,7 +1601,13 @@
   function panelEl(key){ return document.querySelector('.panel[data-panel="' + key + '"]'); }
   function allPanels(){ return Array.prototype.slice.call(document.querySelectorAll('.panel')); }
   function setCollapsed(p, on){ p.classList.toggle('collapsed', on); p.querySelector('.pcol').setAttribute('aria-expanded', on ? 'false' : 'true'); }
+  function syncGridHint(){
+    var mp = panelEl('multi'), stacked = window.matchMedia('(max-width:1050px)').matches;
+    $('gridHintP').innerHTML = T(stacked || (mp && mp.parentNode === zones.L) ? 'gridHintA' : 'gridHint');
+  }
+  window.addEventListener('resize', function(){ syncGridHint(); });
   function saveLayout(){
+    syncGridHint();
     var L = {L: [], R: [], collapsed: {}};
     ['L', 'R'].forEach(function(z){ zones[z].querySelectorAll(':scope > .panel').forEach(function(p){ L[z].push(p.dataset.panel); }); });
     allPanels().forEach(function(p){ if(p.classList.contains('collapsed')) L.collapsed[p.dataset.panel] = 1; });
@@ -1599,6 +1619,7 @@
     allPanels().forEach(function(p){ if(!seen[p.dataset.panel]) zones.R.appendChild(p); setCollapsed(p, !!(L.collapsed || {})[p.dataset.panel]); });
   }
   var lay = ls('inv_layout'); if(lay) applyLayout(lay);
+  syncGridHint();
   var dragEl = null;
   allPanels().forEach(function(p){
     p.querySelector('.pcol').addEventListener('click', function(e){ e.stopPropagation(); setCollapsed(p, !p.classList.contains('collapsed')); saveLayout(); if(p.dataset.panel === 'admin') refresh(); });
@@ -1624,6 +1645,7 @@
       var after = null;
       zone.querySelectorAll(':scope > .panel:not(.dragging)').forEach(function(p){ var r = p.getBoundingClientRect(); if(!after && e.clientY < r.top + r.height / 2) after = p; });
       if(after) zone.insertBefore(dragEl, after); else zone.appendChild(dragEl);
+      syncGridHint();
     });
     zone.addEventListener('drop', function(e){ e.preventDefault(); });
   });
@@ -1844,7 +1866,7 @@
   /* ======================= language ======================= */
   function setLang(l){
     LANG = l; ls('inv_lang', l); try{ localStorage.setItem('inv_lang', l); }catch(e){}
-    applyLang(); showPreview(pvOn);
+    applyLang(); showPreview(pvOn); syncGridHint();
     if(ev){ var keep = singleVals(); buildFieldInputs(); ev.fields.forEach(function(f){ $('fv_' + f.id).value = keep[f.id] || ''; }); fillEventSel(); syncEventInfo(); syncOutInfo(); refresh(); if(!$('batchOut').hidden) build(true); if(imp && !$('impBox').hidden) impCols(); if(ADMIN) adminForm(); }
   }
   document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); }); });
