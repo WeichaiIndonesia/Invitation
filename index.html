@@ -136,6 +136,8 @@
   .ebtop > span{flex:1;min-width:140px}
   .syntax code{font-size:12px}
   td.nw{white-space:nowrap}
+  .clearbtn{color:#b3261e;border-color:#f1c4c3}
+  .clearbtn.arm,.clearbtn.arm:hover{background:#d9534f;border-color:#d9534f;color:#fff}
 </style>
 </head>
 <body>
@@ -152,6 +154,7 @@
         <button type="button" class="sm" data-lang="id">ID</button>
       </div>
       <div class="layoutbtns">
+        <button id="clearAll" class="sm clearbtn" type="button" data-i18n="clearAll">Clear all</button>
         <button id="saveProj" class="sm" type="button" data-i18n="saveProj">Save project</button>
         <button id="openProj" class="sm" type="button" data-i18n="openProj">Open project…</button>
         <input id="projFile" type="file" accept=".json,application/json" hidden>
@@ -425,16 +428,19 @@
       </div>
     </section>
   </div>
-  <footer class="wm">Weichai · OOH26OSN <span class="ver">· v2.1 · 2026-12-23</span></footer>
+  <footer class="wm">Weichai · OOH26OSN <span class="ver">· v2.2 · 2026-12-23</span></footer>
 </div>
 <script>
 (function(){
   'use strict';
-  var VERSION = 'v2.1 · 2026-12-23';
+  var VERSION = 'v2.2 · 2026-12-23';
 
   /* ======================= UI text: EN / 中文 / ID ======================= */
   var I18N = {
     title: ['Invitation Generator', '邀请函生成器', 'Generator Undangan'],
+    clearAll: ['Clear all', '全部清空', 'Kosongkan semua'],
+    clearConfirm: ['Sure? Click again', '确定吗？再点一次', 'Yakin? Klik lagi'],
+    cleared: ['Cleared. Settings and panel layout are kept.', '已清空。设置和面板布局保持不变。', 'Sudah dikosongkan. Pengaturan dan susunan panel tetap.'],
     saveProj: ['Save project', '保存项目', 'Simpan proyek'],
     openProj: ['Open project…', '打开项目…', 'Buka proyek…'],
     expandAll: ['Expand all', '全部展开', 'Buka semua'],
@@ -1579,6 +1585,26 @@
     }).catch(function(e){ setStatus(e instanceof SyntaxError ? T('projBad') : e.message); });
   });
 
+  /* ======================= clear all (two-step confirm on the button) ======================= */
+  var clearTimer = 0;
+  function disarmClear(){ var b = $('clearAll'); clearTimeout(clearTimer); b.classList.remove('arm'); b.textContent = T('clearAll'); }
+  $('clearAll').addEventListener('click', function(){
+    var b = $('clearAll');
+    if(!b.classList.contains('arm')){ b.classList.add('arm'); b.textContent = T('clearConfirm'); clearTimer = setTimeout(disarmClear, 4000); return; }
+    disarmClear();
+    clearContent();
+    setStatus(T('cleared'));
+  });
+  function clearContent(){
+    if(!ev) return;
+    ev.fields.forEach(function(f){ var el = $('fv_' + f.id); if(el) el.value = ''; });
+    $('list').value = ''; batch = [];
+    if(editIdx >= 0){ editIdx = -1; $('editBar').hidden = true; }
+    $('batchOut').hidden = true; $('picker').hidden = true; $('impBox').hidden = true; $('range').value = '';
+    clearTimeout(draftTimer); ls('inv_draft_' + ev.id, {single: singleVals(), list: ''});
+    refresh(); syncCaption();
+  }
+
   /* ======================= event selector ======================= */
   $('eventSel').addEventListener('change', function(){
     var id = $('eventSel').value; if(id === '_local' || (ev && id === ev.id && !events.some(function(e){ return e.id === id; }))) return;
@@ -1866,7 +1892,7 @@
   /* ======================= language ======================= */
   function setLang(l){
     LANG = l; ls('inv_lang', l); try{ localStorage.setItem('inv_lang', l); }catch(e){}
-    applyLang(); showPreview(pvOn); syncGridHint();
+    applyLang(); showPreview(pvOn); syncGridHint(); disarmClear();
     if(ev){ var keep = singleVals(); buildFieldInputs(); ev.fields.forEach(function(f){ $('fv_' + f.id).value = keep[f.id] || ''; }); fillEventSel(); syncEventInfo(); syncOutInfo(); refresh(); if(!$('batchOut').hidden) build(true); if(imp && !$('impBox').hidden) impCols(); if(ADMIN) adminForm(); }
   }
   document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); }); });
