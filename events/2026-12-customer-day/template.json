@@ -1,0 +1,70 @@
+{
+  "app": "weichai-invitation-template",
+  "v": 2,
+  "id": "2026-12-customer-day",
+  "date": "2026-12-04",
+  "name": {
+    "en": "Weichai Customer Day – Powered Indonesia",
+    "id": "Weichai Customer Day – Powered Indonesia",
+    "zh": "潍柴客户日 – Powered Indonesia"
+  },
+  "dateText": {
+    "en": "Friday, 4 December 2026",
+    "id": "Jumat, 4 Desember 2026",
+    "zh": "2026年12月4日（星期五）"
+  },
+  "image": "template.jpg",
+  "width": 1063,
+  "height": 1890,
+  "fields": [
+    {
+      "id": "company",
+      "label": {
+        "en": "Guest company name",
+        "id": "Nama perusahaan tamu",
+        "zh": "嘉宾公司名称"
+      },
+      "required": true,
+      "x": 129,
+      "y": 1344,
+      "w": 806,
+      "h": 42,
+      "style": "pill",
+      "radius": 9,
+      "bleed": 1,
+      "stops": [
+        "#3756A8",
+        "#6B409C",
+        "#96458F",
+        "#B85B8A",
+        "#C98997"
+      ],
+      "color": "#FFFFFF",
+      "font": "geo",
+      "weight": 500,
+      "size": 25.2,
+      "min": 12.2,
+      "track": 0,
+      "pad": 3.75,
+      "align": "center",
+      "maxLines": 1,
+      "lineGap": 1.2,
+      "caps": true
+    }
+  ],
+  "qr": {
+    "on": false,
+    "x": 40,
+    "y": 40,
+    "size": 180,
+    "fg": "#000000",
+    "bg": "#FFFFFF",
+    "quiet": 2,
+    "text": "WEICHAI|{event_id}|{no}|{company}"
+  },
+  "captions": {
+    "en": "Dear {company},\n\nWe are pleased to invite you to the {event} on {date} at Angke Heritage PIK 2, Jakarta (14:30 – 21:00). Please find your invitation attached.\n\nWe look forward to welcoming you.\n\nBest regards,\nWeichai Indonesia",
+    "id": "Kepada Yth. {company},\n\nDengan hormat, kami mengundang Bapak/Ibu untuk hadir di {event} pada {date} di Angke Heritage PIK 2, Jakarta (14.30 – 21.00 WIB). Undangan terlampir.\n\nKami nantikan kehadiran Bapak/Ibu.\n\nSalam hormat,\nWeichai Indonesia",
+    "zh": "尊敬的{company}：\n\n诚挚邀请您于{date}出席在雅加达 Angke Heritage PIK 2 举办的{event}（14:30 – 21:00）。邀请函请见附件。\n\n期待您的光临！\n\n潍柴印尼"
+  }
+}

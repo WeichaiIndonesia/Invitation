@@ -3,570 +3,1866 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invitation Generator – Weichai Customer Day</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<title>Invitation Generator – Weichai Indonesia</title>
 <style>
-  :root{--navy:#0f2a6b;--ink:#1c2340;--muted:#6b7392;--line:#dfe3ef;--bg:#f2f4fa;--card:#fff;--accent:#6b3fa0;--accent2:#3756a8}
+  :root{--navy:#0f2a6b;--ink:#1c2340;--muted:#6b7392;--line:#dfe3ef;--bg:#f2f4fa;--card:#fff;--accent:#6b3fa0;--accent2:#3756a8;--warn:#b06a00;--bad:#d9534f}
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Geologica,"Source Han Sans CN","思源黑体 CN","Noto Sans SC",system-ui,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
   [hidden]{display:none!important}
-  button{font:500 14px Geologica,"Noto Sans SC",system-ui,sans-serif;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;transition:background .15s,border-color .15s,transform .05s}
+  button{font:500 14px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;transition:background .15s,border-color .15s,transform .05s}
   button:hover{border-color:#b9c0d8;background:#f7f8fd}
   button:active{transform:translateY(1px)}
   button:disabled{opacity:.5;cursor:default}
   button.primary{background:linear-gradient(90deg,var(--accent2),var(--accent));color:#fff;border-color:transparent}
   button.primary:hover{filter:brightness(1.06);background:linear-gradient(90deg,var(--accent2),var(--accent))}
   button.sm{padding:5px 9px;font-size:12.5px;border-radius:8px}
-  input[type=text],textarea{width:100%;font:400 15px Geologica,"Noto Sans SC",system-ui,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-  input:focus,textarea:focus{outline:2px solid #8e9ad6;outline-offset:1px;border-color:transparent}
+  input[type=text],input[type=number],textarea,select{width:100%;font:400 15px system-ui,-apple-system,"Segoe UI",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus,textarea:focus,select:focus{outline:2px solid #8e9ad6;outline-offset:1px;border-color:transparent}
   textarea{resize:vertical;line-height:1.45}
   label{display:block;font-weight:500;font-size:13px;margin:0 0 6px;color:var(--navy)}
   .hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
-
-  .wrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px}
+  .hint code{background:#eef0f7;border-radius:4px;padding:0 4px}
+  .wrap{max-width:1720px;margin:0 auto;padding:28px 28px 64px}
   header h1{margin:0;font-size:22px;font-weight:600;color:var(--navy);letter-spacing:-.01em}
   header p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
-  .grid{display:grid;grid-template-columns:340px 1fr;gap:22px;margin-top:20px;align-items:start}
-  .preview{position:sticky;top:16px}
-  .preview canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 8px 30px rgba(15,42,107,.16);background:#fff}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .layoutbtns{display:flex;gap:6px;flex-wrap:wrap}
+  .tip{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  .grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+  .left{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:0 6px 6px 0;scrollbar-gutter:stable}
+  .pvcard{position:sticky;top:0;z-index:3;box-shadow:0 10px 24px -14px rgba(15,42,107,.35)}
+  .pvhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .zone{min-height:60px;border-radius:18px;transition:background .15s,outline-color .15s;outline:2px dashed transparent;outline-offset:6px}
+  body.dragging .zone{outline-color:#c9cfe6}
+  body.dragging .zone.over{outline-color:var(--accent);background:rgba(107,63,160,.04)}
+  .panel .phead{display:flex;align-items:center;gap:10px;margin:-4px 0 0;cursor:grab;user-select:none}
+  .panel .phead:active{cursor:grabbing}
+  .panel .phead h2{margin:0;flex:1}
+  .grip{color:#b4bbd3;font-size:18px;line-height:1;letter-spacing:-2px}
+  .pact{display:flex;gap:6px}
+  button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  button.ghost:hover{background:#eef0f7;border-color:#e2e5f0;color:var(--ink)}
+  .pcol{transition:transform .15s;width:32px;padding-left:0;padding-right:0}
+  .panel .pbody{margin-top:18px}
+  .panel.collapsed .pbody{display:none}
+  .panel.collapsed .pcol{transform:rotate(-90deg)}
+  .panel.collapsed{padding-top:16px;padding-bottom:16px}
+  .panel.dragging{opacity:.45}
+  .card h2 .sub{font-weight:400;font-size:12.5px;color:var(--muted)}
+  .editbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f6f2fb;border:1px solid #d9cdeb;border-radius:10px;padding:8px 10px;margin-bottom:12px;font-size:13px}
+  .editbar span{flex:1;min-width:140px}
+  #pc{width:100%;height:auto;display:block;border-radius:4px;box-shadow:0 8px 30px rgba(15,42,107,.16);background:#fff}
+  .meta{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .meta .w{color:var(--warn)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:20px}
   .card h2{margin:0 0 14px;font-size:16px;font-weight:600;color:var(--navy)}
-  .field{margin-bottom:14px}
+  .field{margin-bottom:16px}
   .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 18px}
+  .opt{display:flex;gap:8px;align-items:center;font-weight:400;font-size:14px;color:var(--ink);margin:0 0 6px;cursor:pointer}
+  .opt input{width:16px;height:16px;flex:none;accent-color:var(--accent)}
+  .opt input.rangein{display:inline-block;width:190px;height:auto;flex:none;padding:6px 9px;font-size:14px;margin-left:2px}
+  .opts{display:flex;gap:18px;flex-wrap:wrap}
+  .box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fafbfe;margin-top:14px}
+  .box h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--navy)}
+  .sizebox{display:flex;gap:8px;align-items:center}
+  .sizebox .x{color:var(--muted);font-size:14px;white-space:nowrap}
   #status{font-size:13px;color:var(--accent);min-height:20px;margin-top:10px}
+  #fontStatus{font-size:13px;color:var(--muted)}
   table{width:100%;border-collapse:collapse;font-size:13.5px}
   th{font-weight:500;color:var(--muted);text-align:left;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
   td{padding:7px 8px;border-bottom:1px solid #eef0f7;vertical-align:middle}
   td.n{color:var(--muted);width:34px}
   td.c{font-weight:500;word-break:break-word;cursor:pointer}
   td.c:hover{color:var(--accent2)}
+  td.c .l2{display:block}
+  td.c small{color:var(--warn);font-weight:400;margin-left:6px;font-size:12px}
   td.a{white-space:nowrap;text-align:right}
   td.a button{margin-left:4px}
   .tablewrap{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:14px}
   .tablewrap th{position:sticky;top:0;background:#fafbfe}
-  .tplbox{margin-top:12px;padding:12px;border:1px dashed #b9c0d8;border-radius:12px;background:#fafbfe}
-  .tplname{font-size:13px;color:var(--muted);word-break:break-word}
-  .tplname b{color:var(--navy);font-weight:500}
-  .tplhint-warn{color:#8a5a00}
-  .picker{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafbfe}
-  .pick-top{display:flex;gap:8px;align-items:center}
-  .pick-top input{flex:1;min-width:0;padding:8px 10px;font-size:14px}
-  .pick-list{max-height:280px;overflow:auto;margin:10px 0 4px;border:1px solid var(--line);border-radius:10px;background:#fff}
-  .pick-item{display:flex;gap:10px;align-items:center;margin:0;padding:7px 10px;font-weight:400;font-size:14px;color:var(--ink);border-bottom:1px solid #eef0f7;cursor:pointer;word-break:break-word}
-  .pick-item:last-child{border-bottom:0}
-  .pick-item:hover{background:#f5f6fc}
-  .pick-item input{width:16px;height:16px;flex:none;accent-color:var(--accent)}
-  .pick-empty{padding:12px;color:var(--muted);font-size:13.5px}
-  @media (max-width:860px){
+  .tabs{display:flex;gap:6px;margin-top:14px}
+  .tabs button.on{border-color:var(--accent);color:var(--accent);background:#f6f2fb}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:14px;max-height:720px;overflow:auto;padding:4px}
+  .th{border:1px solid var(--line);border-radius:10px;padding:6px;background:#fafbfe;cursor:pointer;transition:border-color .15s}
+  .th:hover{border-color:var(--accent2)}
+  .th canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid #e6e8f0}
+  .th .cap{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.3;word-break:break-word}
+  .th .cap b{color:var(--ink);font-weight:500}
+  .th.bad{border:2px solid var(--bad);background:#fff5f5}
+  .th.bad .sz{color:var(--bad);font-weight:600}
+  .th.shr .sz{color:var(--warn)}
+  .sumline{font-size:13px;margin-top:10px}
+  .sumline .bad{color:var(--bad);font-weight:600}
+  .wm .ver{letter-spacing:.04em}
+  .wm{text-align:center;font-size:11px;letter-spacing:.12em;color:#b9bfd2;margin-top:28px;user-select:none}
+  .spec{font-size:12.5px;color:var(--muted);line-height:1.55;margin:0}
+  .spec b{color:var(--ink);font-weight:500}
+  @media (max-width:1050px){
     .grid{grid-template-columns:1fr}
-    .preview{position:static;max-width:340px;margin:0 auto}
+    .left{position:static;max-height:none;overflow:visible}
+    .pvcard{position:sticky;top:0}
   }
+
+  .evline{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+  .errbox{margin-top:14px;padding:12px 14px;border:1px solid #f1c4c3;background:#fff5f5;color:#a33b38;border-radius:12px;font-size:13.5px}
+  .grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+  .pvwrap{display:flex;justify-content:center;background:repeating-conic-gradient(#f3f4f8 0% 25%,#fff 0% 50%) 50%/22px 22px;border-radius:10px;padding:10px}
+  #pc{width:auto;max-width:100%;max-height:calc(100vh - 230px);touch-action:none}
+  .pick-top{display:flex;gap:8px;align-items:center}
+  .pick-top input{flex:1}
+  .pick-list{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:10px;background:#fff}
+  .opt.pk{margin:0;padding:4px 2px;border-bottom:1px solid #f0f2f8}
+  .quad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .quad input{padding:8px 10px}
+  .btnlink{display:inline-block;font:500 13px system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 11px;background:#fff}
+  .btnlink:hover{border-color:#b9c0d8;background:#f7f8fd}
+  #adFieldTabs button.on,#adQrForm button.on{border-color:#ff2d87;color:#c2185b;background:#fff0f6}
+  button.danger{color:#b3261e;border-color:#f1c4c3;margin-top:4px}
+  .steps{margin:12px 0 0;padding-left:20px;font-size:13px;color:var(--ink);line-height:1.6}
+  .steps code{background:#eef0f7;border-radius:4px;padding:0 4px}
+  #adminPanel{border-color:#ffb3d1}
+  .thumbs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .th .cap{min-height:30px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Invitation Generator</h1>
-    <p>WE ARE ONE: POWERED INDONESIA · Weichai Indonesia Customer Day · 04 December 2026</p>
+  <header class="top">
+    <div>
+      <h1 data-i18n="title">Invitation Generator</h1>
+      <p id="eventLine" class="evline"></p>
+    </div>
+    <div class="topright">
+      <div class="langsw" role="group" aria-label="Language">
+        <button type="button" class="sm" data-lang="en">EN</button>
+        <button type="button" class="sm" data-lang="zh">中文</button>
+        <button type="button" class="sm" data-lang="id">ID</button>
+      </div>
+      <div class="layoutbtns">
+        <button id="saveProj" class="sm" type="button" data-i18n="saveProj">Save project</button>
+        <button id="openProj" class="sm" type="button" data-i18n="openProj">Open project…</button>
+        <input id="projFile" type="file" accept=".json,application/json" hidden>
+        <button id="expandAll" class="sm ghost" type="button" data-i18n="expandAll">Expand all</button>
+        <button id="collapseAll" class="sm ghost" type="button" data-i18n="collapseAll">Collapse all</button>
+        <button id="resetLayout" class="sm ghost" type="button" data-i18n="resetLayout">Reset layout</button>
+      </div>
+    </div>
   </header>
+  <p class="tip" data-i18n="tip">Tip: drag a panel by its title to move it (left or right column, any order), or use ⇄. Click ▾ to fold a panel. The preview always stays in view.</p>
+  <div id="loadErr" class="errbox" hidden></div>
 
   <div class="grid">
-    <aside class="preview">
-      <canvas id="pc" aria-label="Invitation preview"></canvas>
-      <div id="adminBox" class="tplbox" hidden>
-        <div class="tplname">Admin Preview Template: <b id="tplName">template.jpg</b></div>
-        <div class="btns">
-          <button id="tplChange">Test new template…</button>
-          <button id="tplReset" hidden>Reset to live template</button>
+    <aside class="left" id="leftCol">
+      <div class="card pvcard">
+        <div class="pvhead">
+          <h2 style="margin:0" data-i18n="preview">Preview</h2>
+          <span class="pact"><button id="pvToggle" class="sm ghost">Hide preview</button></span>
         </div>
-        <input id="tplFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-        <p class="hint" id="tplHint">Admin mode: test a local JPG/PNG here before replacing <b>template.jpg</b> on GitHub.</p>
+        <div id="pvBody">
+          <div class="pvwrap"><canvas id="pc" aria-label="Invitation preview"></canvas></div>
+          <div class="meta" id="meta"></div>
+        </div>
+      </div>
+      <div class="zone" id="zoneL">
+
+      <div class="card panel" data-panel="single">
+        <div class="phead" draggable="true">
+          <span class="grip" aria-hidden="true">⠿</span>
+          <h2 data-i18n="pSingle">Single invitation</h2>
+          <span class="pact"><button class="sm ghost pmove" type="button">⇄</button><button class="sm ghost pcol" type="button" aria-expanded="true">▾</button></span>
+        </div>
+        <div class="pbody">
+          <div id="editBar" class="editbar" hidden>
+            <div class="ebtop">
+              <span><span data-i18n="editing">Editing</span> <b id="editNo"></b> <span data-i18n="fromList">from the list</span></span>
+              <button id="editSave" class="sm primary" data-i18n="updateInList">Update in list</button>
+              <button id="editCancel" class="sm" data-i18n="stopEditing">Stop editing</button>
+            </div>
+          </div>
+          <div id="fieldInputs"></div>
+          <p class="hint" data-i18n="fieldHint">Latin + Mandarin in one name (e.g. PT XUGONG 徐工) is laid out automatically: one line if it fits, otherwise two lines (when the design allows two). Press Enter to force a second line.</p>
+          <div class="btns">
+            <button id="dlJpg" class="primary" data-i18n="dlJpg">Download JPEG</button>
+            <button id="dlWa" data-i18n="dlWa">JPEG for WhatsApp (light)</button>
+            <button id="dlPdf" data-i18n="dlPdf">Download PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card panel" data-panel="caption">
+        <div class="phead" draggable="true">
+          <span class="grip" aria-hidden="true">⠿</span>
+          <h2 data-i18n="pCaption">WhatsApp message</h2>
+          <span class="pact"><button class="sm ghost pmove" type="button">⇄</button><button class="sm ghost pcol" type="button" aria-expanded="true">▾</button></span>
+        </div>
+        <div class="pbody">
+          <div class="row">
+            <div class="field"><label for="capLang" data-i18n="capLang">Message language</label>
+              <select id="capLang"><option value="en">English</option><option value="id">Bahasa Indonesia</option><option value="zh">中文</option></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="capOut" data-i18n="capOut">Message for this invitation</label>
+            <textarea id="capOut" rows="7" readonly></textarea>
+          </div>
+          <div class="btns">
+            <button id="capCopy" class="primary" data-i18n="capCopy">Copy message</button>
+            <button id="capEditBtn" class="sm" data-i18n="capEditBtn">Edit message template</button>
+          </div>
+          <div id="capEditBox" class="box" hidden>
+            <label for="capTpl" data-i18n="capTpl">Message template (this language)</label>
+            <textarea id="capTpl" rows="7"></textarea>
+            <p class="hint"><span data-i18n="capVars">Placeholders:</span> <span id="capVarList"></span></p>
+            <div class="btns"><button id="capReset" class="sm" data-i18n="capReset">Back to the event's message</button></div>
+          </div>
+        </div>
+      </div>
       </div>
     </aside>
 
-    <section>
-      <div class="card">
-        <h2>Single guest</h2>
-        <div class="field">
-          <label for="company">Guest company name</label>
-          <input id="company" type="text" placeholder="e.g. PT. CITA BAJA TRAKTOR" autocomplete="off">
-          <p class="hint">Latin letters are automatically set in capitals on the invitation.</p>
+    <section class="zone" id="zoneR">
+      <div class="card panel" data-panel="event">
+        <div class="phead" draggable="true">
+          <span class="grip" aria-hidden="true">⠿</span>
+          <h2 data-i18n="pEvent">Event</h2>
+          <span class="pact"><button class="sm ghost pmove" type="button">⇄</button><button class="sm ghost pcol" type="button" aria-expanded="true">▾</button></span>
         </div>
-        <div class="btns">
-          <button id="dlJpg" class="primary">Download JPEG</button>
-          <button id="dlPdf">Download PDF</button>
+        <div class="pbody">
+          <div class="field">
+            <label for="eventSel" data-i18n="eventSel">Choose the event (design)</label>
+            <select id="eventSel"></select>
+          </div>
+          <p class="hint" id="eventInfo"></p>
+          <div class="btns"><button id="copyLink" class="sm" data-i18n="copyLink">Copy link to this event</button></div>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Multiple guests</h2>
-        <label for="list">Company list (one per line)</label>
-        <textarea id="list" rows="7" placeholder="Paste here, one company per line. If you paste two columns from Excel (Name, Company), the rightmost column is used and duplicate companies are merged."></textarea>
-        <div class="btns">
-          <button id="sample">Load company list</button>
-          <button id="make" class="primary">Build list</button>
+      <div class="card panel" data-panel="multi">
+        <div class="phead" draggable="true">
+          <span class="grip" aria-hidden="true">⠿</span>
+          <h2 data-i18n="pMulti">Multiple invitations</h2>
+          <span class="pact"><button class="sm ghost pmove" type="button">⇄</button><button class="sm ghost pcol" type="button" aria-expanded="true">▾</button></span>
         </div>
-        <div id="picker" class="picker" hidden>
-          <div class="pick-top">
-            <input id="pickSearch" type="text" placeholder="Search company…" autocomplete="off">
-            <button id="pickAll" class="sm">Select all</button>
-            <button id="pickNone" class="sm">Clear</button>
+        <div class="pbody">
+          <div class="btns" style="margin:0 0 12px">
+            <button id="guestBtn" class="primary" data-i18n="guestBtn">Pick from guest list</button>
+            <button id="impBtn" data-i18n="impBtn">Import Excel / CSV…</button>
+            <input id="impFile" type="file" accept=".xlsx,.xlsm,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
           </div>
-          <div id="pickList" class="pick-list"></div>
+          <div id="picker" class="box" hidden>
+            <div class="pick-top">
+              <input id="pickSearch" type="text" autocomplete="off">
+              <button id="pickAll" class="sm" data-i18n="pickAll">Select all</button>
+              <button id="pickNone" class="sm" data-i18n="pickNone">Clear</button>
+            </div>
+            <div id="pickList" class="pick-list"></div>
+            <div class="btns">
+              <button id="pickAdd" class="primary"><span data-i18n="pickAdd">Add selected</span> (<span id="pickCount">0</span>)</button>
+              <button id="pickCancel" data-i18n="cancel">Cancel</button>
+            </div>
+          </div>
+          <div id="impBox" class="box" hidden>
+            <h3><span data-i18n="impTitle">Import</span>: <span id="impName"></span></h3>
+            <div class="row" id="impMap">
+              <div class="field" id="impSheetF"><label for="impSheet" data-i18n="impSheet">Sheet</label><select id="impSheet"></select></div>
+            </div>
+            <label class="opt"><input type="checkbox" id="impHead" checked> <span data-i18n="impHead">First row is a header (skip it)</span></label>
+            <div class="hint" id="impInfo"></div>
+            <div class="btns">
+              <button id="impReplace" class="primary" data-i18n="impReplace">Replace list</button>
+              <button id="impAdd" data-i18n="impAdd">Add to list</button>
+              <button id="impCancel" data-i18n="cancel">Cancel</button>
+            </div>
+          </div>
+          <label for="list" data-i18n="listLabel">Invitation list (one invitation per line)</label>
+          <textarea id="list" rows="9"></textarea>
+          <div class="hint syntax" id="listHint"></div>
+          <div class="btns" style="margin-top:12px"><button id="make" class="primary" data-i18n="make">Build list</button></div>
+
+          <div id="batchOut" hidden>
+            <div class="box">
+              <h3 data-i18n="exportTitle">Export</h3>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="fmt" value="jpg" checked> JPEG</label>
+                <label class="opt"><input type="radio" name="fmt" value="wa"> <span data-i18n="fmtWa">JPEG for WhatsApp (light)</span></label>
+                <label class="opt"><input type="radio" name="fmt" value="pdf"> PDF</label>
+              </div>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="rng" value="all" checked> <span><span data-i18n="all">All</span> (<span id="cnt">0</span>)</span></label>
+                <label class="opt"><input type="radio" name="rng" value="range"> <span data-i18n="range">Range</span><input id="range" class="rangein" type="text" placeholder="1-5, 8, 10-12" autocomplete="off"></label>
+              </div>
+              <div class="opts" id="pdfMode" hidden>
+                <label class="opt"><input type="radio" name="pdfm" value="sep" checked> <span data-i18n="pdfSep">Separate PDF per invitation (ZIP)</span></label>
+                <label class="opt"><input type="radio" name="pdfm" value="one"> <span data-i18n="pdfOne">Combine into one PDF</span></label>
+              </div>
+              <div class="btns">
+                <button id="export" class="primary" data-i18n="exportBtn">Export</button>
+                <button id="capsBtn" data-i18n="capsBtn">All WhatsApp messages (.txt)</button>
+              </div>
+              <p class="hint" data-i18n="exportHint">ZIP files also contain all WhatsApp messages in the chosen language.</p>
+            </div>
+            <div class="sumline" id="sumline"></div>
+            <div class="tabs"><button id="tabGrid" class="sm on" data-i18n="tabGrid">Preview all</button><button id="tabList" class="sm" data-i18n="tabList">List</button></div>
+            <div class="thumbs" id="thumbs"></div>
+            <div class="tablewrap" id="listView" hidden>
+              <table><thead id="thead"></thead><tbody id="rows"></tbody></table>
+            </div>
+            <p class="hint" data-i18n-html="gridHint">Click an invitation to see it big on the left and edit it. The number (#) is used for Range and for {no}. <b style="color:#d9534f">Red</b> = text too small for the design.</p>
+          </div>
+          <div id="status" role="status"></div>
+        </div>
+      </div>
+
+      <div class="card panel" data-panel="output">
+        <div class="phead" draggable="true">
+          <span class="grip" aria-hidden="true">⠿</span>
+          <h2 data-i18n="pOutput">Output</h2>
+          <span class="pact"><button class="sm ghost pmove" type="button">⇄</button><button class="sm ghost pcol" type="button" aria-expanded="true">▾</button></span>
+        </div>
+        <div class="pbody">
+          <div class="row">
+            <div class="field"><label for="scale" data-i18n="scale">Size</label>
+              <select id="scale"><option value="1" data-i18n="scale1">Same as the design</option><option value="2" data-i18n="scale2">High-res 2×</option></select>
+            </div>
+            <div class="field"><label for="quality" data-i18n="quality">JPEG quality</label>
+              <select id="quality"><option value="0.95" data-i18n="qHigh">High</option><option value="0.88" selected data-i18n="qNormal">Normal</option></select>
+            </div>
+            <div class="field"><label for="showQr" data-i18n="qrOpt">QR code</label>
+              <select id="showQr"><option value="1" data-i18n="qrOn">Show (if the design has one)</option><option value="0" data-i18n="qrOff">Hide</option></select>
+            </div>
+          </div>
+          <p class="hint" id="outInfo"></p>
+          <div class="btns"><button id="resetSet" class="sm" data-i18n="resetSet">Reset settings</button></div>
+        </div>
+      </div>
+
+      <div class="card panel" data-panel="admin" id="adminPanel" hidden>
+        <div class="phead" draggable="true">
+          <span class="grip" aria-hidden="true">⠿</span>
+          <h2 data-i18n="pAdmin">Admin · design editor</h2>
+          <span class="pact"><button class="sm ghost pmove" type="button">⇄</button><button class="sm ghost pcol" type="button" aria-expanded="true">▾</button></span>
+        </div>
+        <div class="pbody">
+          <p class="hint" style="margin-top:0" data-i18n="adminIntro">Changes here only affect this browser until you upload the files to GitHub. Drag a box on the preview to move it; drag its bottom-right corner to resize.</p>
           <div class="btns">
-            <button id="pickAdd" class="primary">Add selected (<span id="pickCount">0</span>)</button>
-            <button id="pickCancel">Cancel</button>
+            <button id="adImg" class="sm" data-i18n="adImg">Load design image…</button>
+            <button id="adOpen" class="sm" data-i18n="adOpen">Open template.json…</button>
+            <button id="adNew" class="sm" data-i18n="adNew">New event</button>
+            <input id="adImgFile" type="file" accept="image/jpeg,image/png" hidden>
+            <input id="adJsonFile" type="file" accept=".json,application/json" hidden>
+          </div>
+          <div class="box">
+            <h3 data-i18n="adEvent">Event</h3>
+            <div class="row">
+              <div class="field"><label for="adId" data-i18n="adId">Folder name (id)</label><input id="adId" type="text" placeholder="2027-03-event-name"></div>
+              <div class="field"><label for="adSize" data-i18n="adSize">Design size</label><input id="adSize" type="text" readonly></div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="adNameEn">Event name · EN</label><input id="adNameEn" type="text"></div>
+              <div class="field"><label for="adNameId">Nama acara · ID</label><input id="adNameId" type="text"></div>
+              <div class="field"><label for="adNameZh">活动名称 · 中文</label><input id="adNameZh" type="text"></div>
+              <div class="field"><label for="adDateEn">Date text · EN</label><input id="adDateEn" type="text"></div>
+              <div class="field"><label for="adDateId">Tanggal · ID</label><input id="adDateId" type="text"></div>
+              <div class="field"><label for="adDateZh">日期 · 中文</label><input id="adDateZh" type="text"></div>
+            </div>
+          </div>
+          <div class="box">
+            <h3 data-i18n="adFields">Text fields</h3>
+            <div class="btns" id="adFieldTabs"></div>
+            <div id="adFieldForm"></div>
+          </div>
+          <div class="box">
+            <h3 data-i18n="adQr">QR code</h3>
+            <div id="adQrForm"></div>
+          </div>
+          <div class="box">
+            <h3 data-i18n="adCaps">WhatsApp message (default per language)</h3>
+            <div class="field"><label for="adCapEn">English</label><textarea id="adCapEn" rows="5"></textarea></div>
+            <div class="field"><label for="adCapId">Bahasa Indonesia</label><textarea id="adCapId" rows="5"></textarea></div>
+            <div class="field"><label for="adCapZh">中文</label><textarea id="adCapZh" rows="5"></textarea></div>
+          </div>
+          <div class="box">
+            <h3 data-i18n="adGuests">Guest list (guests.csv)</h3>
+            <textarea id="adGuests" rows="8" spellcheck="false"></textarea>
+            <p class="hint" data-i18n="adGuestsHint">First line = field ids, separated by commas. One guest per line.</p>
+          </div>
+          <div class="box">
+            <h3 data-i18n="adPublish">Publish to GitHub</h3>
+            <div class="btns">
+              <button id="adDlJson" class="primary" data-i18n="adDlJson">Download template.json</button>
+              <button id="adDlGuests" data-i18n="adDlGuests">Download guests.csv</button>
+              <button id="adDlIndex" data-i18n="adDlIndex">Download events/index.json</button>
+              <button id="adDlImg" data-i18n="adDlImg">Download design image</button>
+            </div>
+            <ol class="steps" data-i18n-html="adSteps"></ol>
           </div>
         </div>
-        <div id="batchOut" hidden>
-          <div class="btns" style="margin-top:14px">
-            <button id="zipJpg">Download all JPEG (ZIP)</button>
-            <button id="zipPdf">Download all PDF (ZIP)</button>
-          </div>
-          <div class="tablewrap">
-            <table>
-              <thead><tr><th>#</th><th>Company</th><th></th></tr></thead>
-              <tbody id="rows"></tbody>
-            </table>
-          </div>
-          <p class="hint">Click a company name to preview it.</p>
+      </div>
+
+      <div class="card panel" data-panel="fonts">
+        <div class="phead" draggable="true">
+          <span class="grip" aria-hidden="true">⠿</span>
+          <h2 data-i18n="pFonts">Fonts</h2>
+          <span class="pact"><button class="sm ghost pmove" type="button">⇄</button><button class="sm ghost pcol" type="button" aria-expanded="true">▾</button></span>
         </div>
-        <div id="status" role="status"></div>
+        <div class="pbody">
+          <p class="hint" style="margin:0 0 10px" data-i18n-html="fontsHint"></p>
+          <div class="btns" id="fontBtns"></div>
+        </div>
       </div>
     </section>
   </div>
+  <footer class="wm">Weichai · OOH26OSN <span class="ver">· v2 · 2026-12-23</span></footer>
 </div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (function(){
   'use strict';
+  var VERSION = 'v2 · 2026-12-23';
 
-  /* ---------- admin mode check (?admin) ---------- */
-  var isAdmin = new URLSearchParams(window.location.search).has('admin');
-  if(isAdmin){
-    document.getElementById('adminBox').hidden = false;
+  /* ======================= UI text: EN / 中文 / ID ======================= */
+  var I18N = {
+    title: ['Invitation Generator', '邀请函生成器', 'Generator Undangan'],
+    saveProj: ['Save project', '保存项目', 'Simpan proyek'],
+    openProj: ['Open project…', '打开项目…', 'Buka proyek…'],
+    expandAll: ['Expand all', '全部展开', 'Buka semua'],
+    collapseAll: ['Collapse all', '全部收起', 'Tutup semua'],
+    resetLayout: ['Reset layout', '恢复默认布局', 'Reset tata letak'],
+    tip: ['Tip: drag a panel by its title to move it (left or right column, any order), or use ⇄. Click ▾ to fold a panel. The preview always stays in view.',
+          '提示：拖动面板标题可移动面板（左栏或右栏，任意顺序），或点击 ⇄。点击 ▾ 可收起面板。预览始终可见。',
+          'Tips: tarik judul panel untuk memindahkannya (kolom kiri atau kanan, urutan bebas), atau pakai ⇄. Klik ▾ untuk melipat panel. Preview selalu kelihatan.'],
+    preview: ['Preview', '预览', 'Preview'],
+    hidePv: ['Hide preview', '隐藏预览', 'Sembunyikan preview'],
+    showPv: ['Show preview', '显示预览', 'Tampilkan preview'],
+    pSingle: ['Single invitation', '单张邀请函', 'Satu undangan'],
+    editing: ['Editing', '正在编辑', 'Mengedit'],
+    fromList: ['from the list', '（来自列表）', 'dari daftar'],
+    updateInList: ['Update in list', '更新到列表', 'Simpan ke daftar'],
+    stopEditing: ['Stop editing', '结束编辑', 'Selesai edit'],
+    fieldPh: ['EN · Type here – Enter = 2nd line\nID · Ketik di sini – Enter = baris ke-2\n中文 · 在此输入 – 回车 = 第二行', null, null],
+    fieldHint: ['Latin + Mandarin in one name (e.g. PT XUGONG 徐工) is laid out automatically: one line if it fits, otherwise two lines (when the design allows two). Press Enter to force a second line.',
+                '同一名称中含英文和中文（例如 PT XUGONG 徐工）会自动排版：放得下就排一行，否则排两行（设计允许两行时）。按回车可强制换行。',
+                'Nama Latin + Mandarin (misalnya PT XUGONG 徐工) diatur otomatis: satu baris kalau muat, kalau tidak dua baris (kalau desainnya bisa dua baris). Tekan Enter untuk paksa baris kedua.'],
+    optional: ['optional', '可选', 'opsional'],
+    dlJpg: ['Download JPEG', '下载 JPEG', 'Download JPEG'],
+    dlWa: ['JPEG for WhatsApp (light)', 'JPEG 微信/WhatsApp 轻量版', 'JPEG untuk WhatsApp (ringan)'],
+    dlPdf: ['Download PDF', '下载 PDF', 'Download PDF'],
+    pCaption: ['WhatsApp message', 'WhatsApp 消息', 'Pesan WhatsApp'],
+    capLang: ['Message language', '消息语言', 'Bahasa pesan'],
+    capOut: ['Message for this invitation', '此邀请函的消息', 'Pesan untuk undangan ini'],
+    capCopy: ['Copy message', '复制消息', 'Salin pesan'],
+    capEditBtn: ['Edit message template', '编辑消息模板', 'Edit template pesan'],
+    capTpl: ['Message template (this language)', '消息模板（当前语言）', 'Template pesan (bahasa ini)'],
+    capVars: ['Placeholders:', '占位符：', 'Placeholder:'],
+    capReset: ['Back to the event\'s message', '恢复活动默认消息', 'Kembali ke pesan acara'],
+    copied: ['Copied ✓', '已复制 ✓', 'Tersalin ✓'],
+    pEvent: ['Event', '活动', 'Acara'],
+    eventSel: ['Choose the event (design)', '选择活动（设计）', 'Pilih acara (desain)'],
+    eventInfo: ['Design {w} × {h} px · {f} field(s){q}{g}', '设计尺寸 {w} × {h} px · {f} 个文字栏{q}{g}', 'Desain {w} × {h} px · {f} kolom teks{q}{g}'],
+    withQr: [' · QR code', ' · 二维码', ' · kode QR'],
+    withGuests: [' · guest list: {n}', ' · 嘉宾名单：{n}', ' · daftar tamu: {n}'],
+    copyLink: ['Copy link to this event', '复制此活动链接', 'Salin link acara ini'],
+    pMulti: ['Multiple invitations', '批量邀请函', 'Banyak undangan'],
+    guestBtn: ['Pick from guest list', '从嘉宾名单选择', 'Pilih dari daftar tamu'],
+    noGuests: ['This event has no guest list yet (admin: add guests.csv).', '此活动还没有嘉宾名单（管理员：请添加 guests.csv）。', 'Acara ini belum punya daftar tamu (admin: tambahkan guests.csv).'],
+    pickSearch: ['Search…', '搜索…', 'Cari…'],
+    pickAll: ['Select all', '全选', 'Pilih semua'],
+    pickNone: ['Clear', '清除', 'Hapus pilihan'],
+    pickAdd: ['Add selected', '添加所选', 'Tambah yang dipilih'],
+    impBtn: ['Import Excel / CSV…', '导入 Excel / CSV…', 'Import Excel / CSV…'],
+    impTitle: ['Import', '导入', 'Import'],
+    impSheet: ['Sheet', '工作表', 'Sheet'],
+    impCol: ['Column for: {f}', '对应列：{f}', 'Kolom untuk: {f}'],
+    impHead: ['First row is a header (skip it)', '第一行为标题（跳过）', 'Baris pertama adalah judul (dilewati)'],
+    impReplace: ['Replace list', '替换列表', 'Ganti daftar'],
+    impAdd: ['Add to list', '添加到列表', 'Tambah ke daftar'],
+    cancel: ['Cancel', '取消', 'Batal'],
+    none: ['— none —', '— 无 —', '— tidak ada —'],
+    impInfo: ['{n} invitations found', '找到 {n} 张邀请函', '{n} undangan ditemukan'],
+    eg: ['e.g.', '例如', 'contoh'],
+    listLabel: ['Invitation list (one invitation per line)', '邀请函列表（每行一张）', 'Daftar undangan (satu undangan per baris)'],
+    listHint1: ['One invitation per line.', '每行一张邀请函。', 'Satu undangan per baris.'],
+    listHintN: ['One invitation per line, fields separated by <code>|</code> in this order: {f}.', '每行一张邀请函，各栏用 <code>|</code> 分隔，顺序：{f}。', 'Satu undangan per baris, kolom dipisah <code>|</code> dengan urutan: {f}.'],
+    make: ['Build list', '生成列表', 'Buat daftar'],
+    exportTitle: ['Export', '导出', 'Export'],
+    fmtWa: ['JPEG for WhatsApp (light)', 'JPEG 轻量版', 'JPEG WhatsApp (ringan)'],
+    all: ['All', '全部', 'Semua'],
+    range: ['Range', '范围', 'Rentang'],
+    pdfOne: ['Combine into one PDF', '合并为一个 PDF', 'Gabung jadi satu PDF'],
+    pdfSep: ['Separate PDF per invitation (ZIP)', '每张邀请函单独 PDF（ZIP）', 'PDF terpisah per undangan (ZIP)'],
+    exportBtn: ['Export', '导出', 'Export'],
+    capsBtn: ['All WhatsApp messages (.txt)', '全部 WhatsApp 消息（.txt）', 'Semua pesan WhatsApp (.txt)'],
+    exportHint: ['ZIP files also contain all WhatsApp messages in the chosen language.', 'ZIP 文件中也包含所选语言的全部 WhatsApp 消息。', 'File ZIP juga berisi semua pesan WhatsApp dalam bahasa yang dipilih.'],
+    tabGrid: ['Preview all', '全部预览', 'Lihat semua'],
+    tabList: ['List', '列表', 'Daftar'],
+    gridHint: ['Click an invitation to see it big on the left and edit it. The number (#) is used for Range and for {no}. <b style="color:#d9534f">Red</b> = text too small for the design.',
+               '点击邀请函可在左侧放大预览并编辑。编号（#）用于“范围”和 {no}。<b style="color:#d9534f">红色</b> = 文字对设计来说太小。',
+               'Klik undangan untuk melihatnya besar di kiri dan mengeditnya. Nomor (#) dipakai untuk Rentang dan {no}. <b style="color:#d9534f">Merah</b> = teks terlalu kecil untuk desainnya.'],
+    copyMsg: ['Copy msg', '复制消息', 'Salin pesan'],
+    pOutput: ['Output', '输出', 'Output'],
+    scale: ['Size', '尺寸', 'Ukuran'],
+    scale1: ['Same as the design', '与设计相同', 'Sama dengan desain'],
+    scale2: ['High-res 2×', '高清 2×', 'Resolusi tinggi 2×'],
+    quality: ['JPEG quality', 'JPEG 质量', 'Kualitas JPEG'],
+    qHigh: ['High', '高', 'Tinggi'],
+    qNormal: ['Normal', '标准', 'Normal'],
+    qrOpt: ['QR code', '二维码', 'Kode QR'],
+    qrOn: ['Show (if the design has one)', '显示（如设计包含）', 'Tampilkan (kalau desain punya)'],
+    qrOff: ['Hide', '隐藏', 'Sembunyikan'],
+    outInfo: ['JPEG: {w} × {h} px. WhatsApp light: max {lw} px wide, about 300–500 KB. PDF uses the same picture as the JPEG.', 'JPEG：{w} × {h} px。WhatsApp 轻量版：宽度最多 {lw} px，约 300–500 KB。PDF 使用与 JPEG 相同的图像。', 'JPEG: {w} × {h} px. WhatsApp ringan: lebar maks {lw} px, sekitar 300–500 KB. PDF memakai gambar yang sama dengan JPEG.'],
+    resetSet: ['Reset settings', '恢复默认设置', 'Reset pengaturan'],
+    pAdmin: ['Admin · design editor', '管理员 · 设计编辑器', 'Admin · editor desain'],
+    adminIntro: ['Changes here only affect this browser until you upload the files to GitHub. Drag a box on the preview to move it; drag its bottom-right corner to resize.', '此处的修改只在本浏览器生效，上传到 GitHub 后才对所有人生效。在预览中拖动方框可移动，拖动右下角可调整大小。', 'Perubahan di sini hanya berlaku di browser ini sampai file di-upload ke GitHub. Tarik kotak di preview untuk memindah; tarik pojok kanan bawahnya untuk ubah ukuran.'],
+    adImg: ['Load design image…', '载入设计图…', 'Muat gambar desain…'],
+    adOpen: ['Open template.json…', '打开 template.json…', 'Buka template.json…'],
+    adNew: ['New event', '新建活动', 'Acara baru'],
+    adEvent: ['Event', '活动', 'Acara'],
+    adId: ['Folder name (id)', '文件夹名称（id）', 'Nama folder (id)'],
+    adSize: ['Design size', '设计尺寸', 'Ukuran desain'],
+    adFields: ['Text fields', '文字栏', 'Kolom teks'],
+    adAddField: ['+ Add field', '+ 添加文字栏', '+ Tambah kolom'],
+    adDelField: ['Delete this field', '删除此文字栏', 'Hapus kolom ini'],
+    adQr: ['QR code', '二维码', 'Kode QR'],
+    adCaps: ['WhatsApp message (default per language)', 'WhatsApp 消息（各语言默认）', 'Pesan WhatsApp (default per bahasa)'],
+    adGuests: ['Guest list (guests.csv)', '嘉宾名单（guests.csv）', 'Daftar tamu (guests.csv)'],
+    adGuestsHint: ['First line = field ids, separated by commas. One guest per line.', '第一行 = 文字栏 id，用逗号分隔。每行一位嘉宾。', 'Baris pertama = id kolom, dipisah koma. Satu tamu per baris.'],
+    adPublish: ['Publish to GitHub', '发布到 GitHub', 'Publikasikan ke GitHub'],
+    adDlJson: ['Download template.json', '下载 template.json', 'Download template.json'],
+    adDlGuests: ['Download guests.csv', '下载 guests.csv', 'Download guests.csv'],
+    adDlIndex: ['Download events/index.json', '下载 events/index.json', 'Download events/index.json'],
+    adDlImg: ['Download design image', '下载设计图', 'Download gambar desain'],
+    adSteps: ['<li>In the repo, open the <b>events</b> folder and create a folder with the id above (e.g. <code>events/2027-03-event-name/</code>).</li><li>Upload the design image, <b>template.json</b> and <b>guests.csv</b> into that folder.</li><li>Replace <b>events/index.json</b> with the downloaded one (it lists all events, newest first).</li><li>Wait about 1 minute, then reload the generator.</li>',
+              '<li>在仓库中打开 <b>events</b> 文件夹，新建一个以上述 id 命名的文件夹（例如 <code>events/2027-03-event-name/</code>）。</li><li>把设计图、<b>template.json</b> 和 <b>guests.csv</b> 上传到该文件夹。</li><li>用下载的文件替换 <b>events/index.json</b>（其中列出所有活动，最新的在前）。</li><li>等待约 1 分钟后刷新生成器。</li>',
+              '<li>Di repo, buka folder <b>events</b> dan buat folder dengan id di atas (misalnya <code>events/2027-03-event-name/</code>).</li><li>Upload gambar desain, <b>template.json</b>, dan <b>guests.csv</b> ke folder itu.</li><li>Ganti <b>events/index.json</b> dengan yang baru di-download (isinya semua acara, terbaru di atas).</li><li>Tunggu sekitar 1 menit, lalu reload generatornya.</li>'],
+    pFonts: ['Fonts', '字体', 'Font'],
+    fontsHint: ['Brand fonts: Geologica (English) and HarmonyOS Sans SC (Mandarin), chosen automatically per letter. To install them on a laptop, download, double-click the .ttf file, then click <b>Install</b>.',
+                '品牌字体：Geologica（英文）和 HarmonyOS Sans SC（中文），按字符自动选择。如需安装到电脑，请下载后双击 .ttf 文件，然后点击<b>安装</b>。',
+                'Font brand: Geologica (Inggris) dan HarmonyOS Sans SC (Mandarin), dipilih otomatis per huruf. Untuk memasang di laptop, download, klik dua kali file .ttf, lalu klik <b>Install</b>.'],
+    // dynamic
+    example: ['Example – type in Single invitation', '示例 —— 请在“单张邀请函”中输入', 'Contoh – ketik di Satu undangan'],
+    lines1: ['1 line', '单行', '1 baris'],
+    lines2: ['2 lines', '两行', '2 baris'],
+    w_small: ['{f}: text only {s} px – too small for the design', '{f}：文字仅 {s} px，对设计来说太小', '{f}: teks cuma {s} px – terlalu kecil untuk desain'],
+    w_qr: ['QR code text is too long', '二维码内容太长', 'Isi kode QR terlalu panjang'],
+    typeFirst: ['Fill in the invitation first.', '请先填写邀请函内容。', 'Isi undangannya dulu.'],
+    listEmpty: ['The list is empty.', '列表为空。', 'Daftarnya kosong.'],
+    nInv: ['{n} invitations', '{n} 张邀请函', '{n} undangan'],
+    dupRemoved: ['{n} duplicate line(s) removed', '已删除 {n} 行重复', '{n} baris dobel dihapus'],
+    needAttn: ['{n} need attention (red)', '{n} 张需要注意（红色）', '{n} perlu dicek (merah)'],
+    allOk: ['all OK', '全部正常', 'semua OK'],
+    rendering: ['Rendering {i} / {n} …', '正在生成 {i} / {n} …', 'Memproses {i} / {n} …'],
+    saving: ['Saving …', '正在保存 …', 'Menyimpan …'],
+    donePdf: ['Done: 1 PDF, {n} pages.', '完成：1 个 PDF，共 {n} 页。', 'Selesai: 1 PDF, {n} halaman.'],
+    doneFiles: ['Done: {n} file(s).', '完成：{n} 个文件。', 'Selesai: {n} file.'],
+    failed: ['Failed: ', '失败：', 'Gagal: '],
+    updated: ['#{n} updated in the list.', '#{n} 已更新到列表。', '#{n} sudah diperbarui di daftar.'],
+    rangeNeed: ['Type a page range, e.g. 1-5, 8, 10-12', '请输入范围，例如 1-5, 8, 10-12', 'Ketik rentang, misalnya 1-5, 8, 10-12'],
+    rangeBad: ['Cannot read "{t}" in the range.', '无法识别范围中的“{t}”。', 'Tidak bisa membaca "{t}" di rentang.'],
+    rangeOut: ['"{t}" is outside 1–{n}.', '“{t}”超出 1–{n}。', '"{t}" di luar 1–{n}.'],
+    reading: ['Reading {f} …', '正在读取 {f} …', 'Membaca {f} …'],
+    impFail: ['Import failed: ', '导入失败：', 'Import gagal: '],
+    noData: ['No data found in {f}.', '{f} 中没有数据。', 'Tidak ada data di {f}.'],
+    nothingImp: ['Nothing to import with these columns.', '按所选列没有可导入的内容。', 'Tidak ada yang bisa diimport dengan kolom ini.'],
+    oldXls: ['Old .xls format is not supported. In Excel: File → Save As → Excel Workbook (.xlsx).', '不支持旧版 .xls 格式。请在 Excel 中：文件 → 另存为 → Excel 工作簿 (.xlsx)。', 'Format .xls lama tidak didukung. Di Excel: File → Save As → Excel Workbook (.xlsx).'],
+    notXlsx: ['This is not a valid .xlsx file.', '这不是有效的 .xlsx 文件。', 'Ini bukan file .xlsx yang valid.'],
+    projSaved: ['Project saved (event + list + settings).', '项目已保存（活动 + 列表 + 设置）。', 'Proyek tersimpan (acara + daftar + pengaturan).'],
+    projLoaded: ['Project opened: {f}', '已打开项目：{f}', 'Proyek dibuka: {f}'],
+    projBad: ['This is not an Invitation project file.', '这不是邀请函项目文件。', 'Ini bukan file proyek Undangan.'],
+    projNoEvent: ['The event "{e}" of this project is not on GitHub any more – opened with the current event.', '此项目的活动“{e}”已不在 GitHub 上，已使用当前活动打开。', 'Acara "{e}" dari proyek ini sudah tidak ada di GitHub – dibuka dengan acara yang sekarang.'],
+    draftBack: ['Your last list was restored (auto-saved on this laptop).', '已恢复上次的列表（本机自动保存）。', 'Daftar terakhir dipulihkan (tersimpan otomatis di laptop ini).'],
+    loadFail: ['Could not load the events from GitHub. Open the generator from its GitHub link (not as a file on the laptop), or use admin mode to load a design.', '无法从 GitHub 载入活动。请通过 GitHub 链接打开生成器（不要直接打开本地文件），或使用管理员模式载入设计。', 'Gagal memuat acara dari GitHub. Buka generator dari link GitHub-nya (bukan file di laptop), atau pakai mode admin untuk memuat desain.'],
+    linkCopied: ['Link copied ✓', '链接已复制 ✓', 'Link tersalin ✓'],
+    fontLoading: ['Loading fonts…', '正在加载字体…', 'Memuat font…'],
+    // admin field form
+    fId: ['Field id (used in list, guests.csv and messages)', '栏位 id（用于列表、guests.csv 和消息）', 'Id kolom (dipakai di daftar, guests.csv, dan pesan)'],
+    fLabel: ['Label', '标签', 'Label'],
+    fStyle: ['Style', '样式', 'Gaya'],
+    stPill: ['Pill (gradient / colour)', '圆角条（渐变 / 纯色）', 'Pil (gradien / warna)'],
+    stBox: ['Box (solid colour)', '色块（纯色）', 'Kotak (warna solid)'],
+    stText: ['Text only', '仅文字', 'Teks saja'],
+    fStops: ['Background colours (1 = solid, more = gradient left → right)', '背景颜色（1 个 = 纯色，多个 = 从左到右渐变）', 'Warna latar (1 = solid, lebih = gradien kiri → kanan)'],
+    fRadius: ['Corner radius (px)', '圆角（px）', 'Radius sudut (px)'],
+    fColor: ['Text colour', '文字颜色', 'Warna teks'],
+    fFont: ['Main font', '主要字体', 'Font utama'],
+    fWeight: ['Weight', '字重', 'Ketebalan'],
+    fSize: ['Max text size (px)', '最大字号（px）', 'Ukuran teks maks (px)'],
+    fMin: ['Min text size (px)', '最小字号（px）', 'Ukuran teks min (px)'],
+    fTrack: ['Letter spacing (AI units)', '字距（AI 单位）', 'Jarak huruf (satuan AI)'],
+    fPad: ['Side padding (% of width)', '左右留白（宽度 %）', 'Jarak samping (% lebar)'],
+    fAlign: ['Align', '对齐', 'Rata'],
+    alCenter: ['Centre', '居中', 'Tengah'],
+    alLeft: ['Left', '左对齐', 'Kiri'],
+    alRight: ['Right', '右对齐', 'Kanan'],
+    fLines: ['Max lines', '最多行数', 'Maks baris'],
+    fCaps: ['Latin letters in CAPITALS', '英文字母大写', 'Huruf Latin KAPITAL'],
+    fReq: ['Required', '必填', 'Wajib'],
+    fBox: ['Position & size (px): x, y, width, height', '位置和尺寸（px）：x、y、宽、高', 'Posisi & ukuran (px): x, y, lebar, tinggi'],
+    qOn: ['Show a QR code on this design', '在此设计上显示二维码', 'Tampilkan kode QR di desain ini'],
+    qText: ['QR content', '二维码内容', 'Isi QR'],
+    qFg: ['QR colour', '二维码颜色', 'Warna QR'],
+    qBg: ['Background', '背景', 'Latar'],
+    qQuiet: ['White border (modules)', '白边（模块数）', 'Tepi putih (modul)'],
+    qBox: ['Position & size (px): x, y, size', '位置和尺寸（px）：x、y、边长', 'Posisi & ukuran (px): x, y, ukuran'],
+    adSaved: ['Admin draft kept in this browser.', '管理员草稿已保存在本浏览器。', 'Draft admin tersimpan di browser ini.']
+  };
+  var LANGS = ['en', 'zh', 'id'];
+  var LANG = 'en';
+  try{ var sl = localStorage.getItem('inv_lang'); if(LANGS.indexOf(sl) > -1) LANG = sl; }catch(e){}
+  function T(key, vars){
+    var e = I18N[key]; if(!e) return key;
+    var s = e[LANGS.indexOf(LANG)] || e[0];
+    if(vars) Object.keys(vars).forEach(function(k){ s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  }
+  function applyLang(){
+    document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : LANG;
+    document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = T(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-html]').forEach(function(el){ el.innerHTML = T(el.getAttribute('data-i18n-html')); });
+    document.querySelectorAll('[data-lang]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-lang') === LANG); });
+    document.querySelectorAll('.pmove').forEach(function(b){ b.title = {en:'Move to the other column', zh:'移到另一栏', id:'Pindah ke kolom lain'}[LANG]; });
+    document.querySelectorAll('.pcol').forEach(function(b){ b.title = {en:'Collapse / expand', zh:'收起 / 展开', id:'Lipat / buka'}[LANG]; });
+    document.querySelectorAll('.phead').forEach(function(h){ h.title = {en:'Drag to move this panel', zh:'拖动以移动此面板', id:'Tarik untuk memindahkan panel ini'}[LANG]; });
+    document.title = T('title') + ' – Weichai Indonesia';
   }
 
-  /* ---------- template settings ---------- */
-  var DEF = {
-    W: 1063, H: 1890,
-    PILL: { x: 129, y: 1344, w: 806, h: 42, r: 9 },
-    STOPS: [[0,'#3756A8'],[.25,'#6B409C'],[.5,'#96458F'],[.75,'#B85B8A'],[1,'#C98997']]
-  };
-  var W = DEF.W, H = DEF.H, PILL = DEF.PILL, STOPS = DEF.STOPS;
-  var FONT = function(s){ return '500 ' + s + 'px Geologica,"Source Han Sans CN","思源黑体 CN","Noto Sans SC",sans-serif'; };
 
-  /* ---------- updated 64 unique companies ---------- */
-  var SAMPLE = [
-    "PT. CITA BAJA TRAKTOR",
-    "PT Sejahtera Tridaya Prima",
-    "PT. Conductorjasa Suryapersada",
-    "PT BINA PERTIWI",
-    "PT. MITRA ATLAS NUSANTARA",
-    "PT Marga Bara Jaya",
-    "Teknologi Data Infrastruktur",
-    "PT FAJAR BUMI HARMONI",
-    "PT. INTI RAYA ANUGRAHTAMA",
-    "PT. CARAKA PRAKASA TEKNIK",
-    "PT. KSB INDONESIA",
-    "PT. METRON INTERCON",
-    "三一重工",
-    "徐工",
-    "中联土方",
-    "中联工起",
-    "中联矿机",
-    "柳工",
-    "山东临工",
-    "临工重机",
-    "雷沃",
-    "山推",
-    "太重",
-    "同力",
-    "龙工",
-    "合力",
-    "PT Jarum Mas Indonesia",
-    "DCI",
-    "DISM",
-    "GTO",
-    "BMG",
-    "浪潮",
-    "ASJ",
-    "PT ZHONGHE HENGSHENG AUTO PARTS INDONESIA",
-    "PT.YONMING INDONESIA",
-    "PT.HENGBITUO MEKANIK INDONESIA",
-    "PT WEICHAI UTAMA MANDIRI",
-    "PT Megah Armada Maritim",
-    "陕重汽",
-    "中国重汽",
-    "解放",
-    "中联搅拌车事业部",
-    "中通",
-    "PT INDONESIA FOURT POWERTRAIN TECHNOLOGY",
-    "PT DELTA POWER 88",
-    "PT.SINO EQUIPMENT JAYA",
-    "Pertamina",
-    "中国秦发集团",
-    "青美邦新能源材料有限公司",
-    "中伟新材料股份有限公司",
-    "BSS",
-    "BKI",
-    "渤海钻探",
-    "东方电气",
-    "TRANSCON",
-    "山西鲁中选煤工程技术",
-    "PT PLI Indonesia",
-    "PLI",
-    "PT Sinopec Lubricant Indonesia",
-    "SM+",
-    "中国银行",
-    "ANZ",
-    "BCA",
-    "中国工商银行"
-  ];
+  /* ======================= QR code encoder (byte mode, ECC M, plain JS) ======================= */
+  var QR = (function(){
+    var ECC_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28];
+    var BLK_M = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49];
+    function rawModules(v){
+      var r = (16 * v + 128) * v + 64;
+      if(v >= 2){ var na = Math.floor(v / 7) + 2; r -= (25 * na - 10) * na - 55; if(v >= 7) r -= 36; }
+      return r;
+    }
+    function dataCodewords(v){ return Math.floor(rawModules(v) / 8) - ECC_M[v] * BLK_M[v]; }
+    function gfMul(x, y){ var z = 0; for(var i = 7; i >= 0; i--){ z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; }
+    function rsDivisor(deg){
+      var r = []; for(var i = 0; i < deg - 1; i++) r.push(0); r.push(1);
+      var root = 1;
+      for(i = 0; i < deg; i++){
+        for(var j = 0; j < r.length; j++){ r[j] = gfMul(r[j], root); if(j + 1 < r.length) r[j] ^= r[j + 1]; }
+        root = gfMul(root, 0x02);
+      }
+      return r;
+    }
+    function rsRemainder(data, div){
+      var r = div.map(function(){ return 0; });
+      data.forEach(function(b){
+        var f = b ^ r.shift(); r.push(0);
+        div.forEach(function(c, i){ r[i] ^= gfMul(c, f); });
+      });
+      return r;
+    }
+    function alignPos(v){
+      if(v === 1) return [];
+      var n = Math.floor(v / 7) + 2, step = v === 32 ? 26 : Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2, res = [6];
+      for(var pos = v * 4 + 10; res.length < n; pos -= step) res.splice(1, 0, pos);
+      return res;
+    }
+    function encode(text){
+      var bytes = Array.from(new TextEncoder().encode(text));
+      var v, cap;
+      for(v = 1; v <= 40; v++){
+        cap = dataCodewords(v) * 8;
+        var need = 4 + (v < 10 ? 8 : 16) + bytes.length * 8;
+        if(need <= cap) break;
+      }
+      if(v > 40) throw new Error('QR text too long');
+      // bit stream
+      var bits = [];
+      function put(val, len){ for(var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+      put(4, 4); put(bytes.length, v < 10 ? 8 : 16);
+      bytes.forEach(function(b){ put(b, 8); });
+      put(0, Math.min(4, cap - bits.length));
+      put(0, (8 - bits.length % 8) % 8);
+      for(var pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+      var data = [];
+      for(var i = 0; i < bits.length; i += 8){ var b = 0; for(var j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+      // blocks + ECC + interleave
+      var nb = BLK_M[v], ecl = ECC_M[v], raw = Math.floor(rawModules(v) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+      var div = rsDivisor(ecl), blocks = [], k = 0;
+      for(i = 0; i < nb; i++){
+        var dl = shortLen - ecl + (i < nShort ? 0 : 1), dat = data.slice(k, k + dl); k += dl;
+        var ecc = rsRemainder(dat, div);
+        if(i < nShort) dat.push(0);
+        blocks.push(dat.concat(ecc));
+      }
+      var all = [];
+      for(i = 0; i < blocks[0].length; i++) blocks.forEach(function(bl, j){ if(i !== shortLen - ecl || j >= nShort) all.push(bl[i]); });
+      // matrix
+      var size = v * 4 + 17, M = [], F = [];
+      for(i = 0; i < size; i++){ M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+      function setF(x, y, on){ M[y][x] = on; F[y][x] = true; }
+      for(i = 0; i < size; i++){ setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+      [[3, 3], [size - 4, 3], [3, size - 4]].forEach(function(c){
+        for(var dy = -4; dy <= 4; dy++) for(var dx = -4; dx <= 4; dx++){
+          var d = Math.max(Math.abs(dx), Math.abs(dy)), xx = c[0] + dx, yy = c[1] + dy;
+          if(xx >= 0 && xx < size && yy >= 0 && yy < size) setF(xx, yy, d !== 2 && d !== 4);
+        }
+      });
+      var ap = alignPos(v);
+      ap.forEach(function(ax, ii){ ap.forEach(function(ay, jj){
+        if((ii === 0 && jj === 0) || (ii === 0 && jj === ap.length - 1) || (ii === ap.length - 1 && jj === 0)) return;
+        for(var dy = -2; dy <= 2; dy++) for(var dx = -2; dx <= 2; dx++) setF(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }); });
+      function drawFormat(mask){
+        var d = (0 << 3) | mask, rem = d;               // ECC M = format bits 00
+        for(var q = 0; q < 10; q++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        var bitsF = ((d << 10) | rem) ^ 0x5412;
+        var gb = function(n){ return ((bitsF >>> n) & 1) !== 0; };
+        for(q = 0; q <= 5; q++) setF(8, q, gb(q));
+        setF(8, 7, gb(6)); setF(8, 8, gb(7)); setF(7, 8, gb(8));
+        for(q = 9; q < 15; q++) setF(14 - q, 8, gb(q));
+        for(q = 0; q < 8; q++) setF(size - 1 - q, 8, gb(q));
+        for(q = 8; q < 15; q++) setF(8, size - 15 + q, gb(q));
+        setF(8, size - 8, true);
+      }
+      drawFormat(0);
+      if(v >= 7){
+        var rv = v; for(i = 0; i < 12; i++) rv = (rv << 1) ^ ((rv >>> 11) * 0x1F25);
+        var vb = (v << 12) | rv;
+        for(i = 0; i < 18; i++){ var bt = ((vb >>> i) & 1) !== 0, a = size - 11 + i % 3, bb = Math.floor(i / 3); setF(a, bb, bt); setF(bb, a, bt); }
+      }
+      // codewords zigzag
+      var bi = 0;
+      for(var right = size - 1; right >= 1; right -= 2){
+        if(right === 6) right = 5;
+        for(var vert = 0; vert < size; vert++){
+          for(j = 0; j < 2; j++){
+            var x = right - j, upward = ((right + 1) & 2) === 0, y = upward ? size - 1 - vert : vert;
+            if(!F[y][x] && bi < all.length * 8){ M[y][x] = ((all[bi >>> 3] >>> (7 - (bi & 7))) & 1) !== 0; bi++; }
+          }
+        }
+      }
+      function applyMask(m){
+        for(var y = 0; y < size; y++) for(var x = 0; x < size; x++){
+          if(F[y][x]) continue;
+          var inv;
+          switch(m){
+            case 0: inv = (x + y) % 2 === 0; break;
+            case 1: inv = y % 2 === 0; break;
+            case 2: inv = x % 3 === 0; break;
+            case 3: inv = (x + y) % 3 === 0; break;
+            case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break;
+            case 5: inv = x * y % 2 + x * y % 3 === 0; break;
+            case 6: inv = (x * y % 2 + x * y % 3) % 2 === 0; break;
+            default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0;
+          }
+          if(inv) M[y][x] = !M[y][x];
+        }
+      }
+      function penalty(){
+        var p = 0, x, y, run, c, dark = 0;
+        for(y = 0; y < size; y++){ run = 1; for(x = 1; x <= size; x++){ if(x < size && M[y][x] === M[y][x - 1]) run++; else { if(run >= 5) p += run - 2; run = 1; } } }
+        for(x = 0; x < size; x++){ run = 1; for(y = 1; y <= size; y++){ if(y < size && M[y][x] === M[y - 1][x]) run++; else { if(run >= 5) p += run - 2; run = 1; } } }
+        for(y = 0; y < size - 1; y++) for(x = 0; x < size - 1; x++){ c = M[y][x]; if(c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; }
+        var pat = function(get){
+          for(var a = 0; a < size; a++) for(var b = 0; b + 10 < size; b++){
+            var s = ''; for(var t = 0; t < 11; t++) s += get(a, b + t) ? '1' : '0';
+            if(s === '10111010000' || s === '00001011101') p += 40;
+          }
+        };
+        pat(function(a, b){ return M[a][b]; }); pat(function(a, b){ return M[b][a]; });
+        for(y = 0; y < size; y++) for(x = 0; x < size; x++) if(M[y][x]) dark++;
+        var tot = size * size; p += (Math.ceil(Math.abs(dark * 20 - tot * 10) / tot) - 1) * 10;
+        return p;
+      }
+      var best = 0, bestP = Infinity;
+      for(var m = 0; m < 8; m++){
+        applyMask(m); drawFormat(m);
+        var pp = penalty(); if(pp < bestP){ bestP = pp; best = m; }
+        applyMask(m);
+      }
+      applyMask(best); drawFormat(best);
+      return {size: size, get: function(x, y){ return M[y][x]; }, version: v};
+    }
+    return {encode: encode};
+  })();
+
 
   var $ = function(id){ return document.getElementById(id); };
-  var LIVE_TPL_URL = 'template.jpg?v=' + Date.now();
-  var tpl = new Image();
-  var tplReady = Promise.resolve();
-
-  /* ---------- drawing ---------- */
-  function clean(s){ return (s||'').replace(/\s+/g,' ').trim(); }
-  function shown(s){ return clean(s).toUpperCase(); }
-
-  function fontsFor(text){
-    if(!document.fonts || !document.fonts.load) return Promise.resolve();
-    return Promise.all([
-      document.fonts.load('500 24px Geologica', text),
-      document.fonts.load('500 24px "Noto Sans SC"', text)
-    ]).catch(function(){});
-  }
-  function rr(ctx,x,y,w,h,r){
-    ctx.beginPath();
-    ctx.moveTo(x+r,y);
-    ctx.arcTo(x+w,y,x+w,y+h,r);
-    ctx.arcTo(x+w,y+h,x,y+h,r);
-    ctx.arcTo(x,y+h,x,y,r);
-    ctx.arcTo(x,y,x+w,y,r);
-    ctx.closePath();
-  }
-
-  function draw(cv, name, k){
-    k = k || 1;
-    cv.width = Math.round(W * k); cv.height = Math.round(H * k);
-    var ctx = cv.getContext('2d');
-    ctx.setTransform(k, 0, 0, k, 0, 0);
-    if(tpl && tpl.naturalWidth){
-      ctx.drawImage(tpl, 0, 0, W, H);
-    }
-    var text = shown(name);
-    if(!text) return;
-    var g = ctx.createLinearGradient(PILL.x, 0, PILL.x + PILL.w, 0);
-    STOPS.forEach(function(s){ g.addColorStop(s[0], s[1]); });
-    ctx.fillStyle = g;
-    rr(ctx, PILL.x-1, PILL.y-1, PILL.w+2, PILL.h+2, PILL.r+1);
-    ctx.fill();
-    var size = PILL.h * 0.6, maxW = PILL.w - PILL.w * 0.075, minS = PILL.h * 0.29;
-    ctx.font = FONT(size);
-    while(ctx.measureText(text).width > maxW && size > minS){ size -= 0.5; ctx.font = FONT(size); }
-    ctx.fillStyle = '#fff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillText(text, PILL.x + PILL.w/2, PILL.y + PILL.h/2 + size*0.35);
-  }
-  function prepare(name){ return Promise.all([fontsFor(shown(name) || 'A'), tplReady]); }
-
-  var off = document.createElement('canvas');
-  function jpegBlob(name){
-    return prepare(name).then(function(){
-      draw(off, name);
-      return new Promise(function(res){ off.toBlob(res, 'image/jpeg', 0.95); });
-    });
-  }
-  function pdfBlob(name){
-    return prepare(name).then(function(){
-      if(!(window.jspdf && window.jspdf.jsPDF)) throw new Error('PDF library not loaded (internet connection required).');
-      draw(off, name);
-      var pdf = new window.jspdf.jsPDF({orientation:'portrait', unit:'px', format:[W,H], hotfixes:['px_scaling'], compress:true});
-      pdf.addImage(off.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, W, H);
-      return pdf.output('blob');
-    });
-  }
-  function safe(name){
-    return clean(name).replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'').slice(0,80).trim() || 'guest';
-  }
-  function save(blob, filename){
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-  }
+  var radio = function(n){ var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : null; };
+  function setRadio(n, v){ var e = document.querySelector('input[name="' + n + '"][value="' + v + '"]'); if(e) e.checked = true; }
+  function clean(s){ return (s == null ? '' : String(s)).replace(/[ \t\u00a0]+/g, ' ').trim(); }
   function tick(){ return new Promise(function(r){ setTimeout(r, 0); }); }
   function setStatus(t){ $('status').textContent = t || ''; }
+  function ls(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
+  var ADMIN = new URLSearchParams(location.search).has('admin');
 
-  /* ---------- bar detection ---------- */
-  function detectBar(im){
-    var aw = Math.min(im.naturalWidth, 1200), k = aw / im.naturalWidth, ah = Math.round(im.naturalHeight * k);
-    var c = document.createElement('canvas'); c.width = aw; c.height = ah;
-    var cx = c.getContext('2d', {willReadFrequently:true}); cx.drawImage(im, 0, 0, aw, ah);
-    var d = cx.getImageData(0, 0, aw, ah).data;
-    function isBar(i){
-      var r = d[i], g = d[i+1], b = d[i+2], mx = Math.max(r,g,b), mn = Math.min(r,g,b);
-      var l = 0.299*r + 0.587*g + 0.114*b;
-      return (mx - mn) >= 40 && l > 60 && l < 205;
+  /* ======================= fonts (loaded from /fonts on demand) ======================= */
+  var FONT_FILES = {
+    geo: {400: 'Geologica-Regular.ttf', 500: 'Geologica-Medium.ttf', 600: 'Geologica-SemiBold.ttf', 700: 'Geologica-Bold.ttf', 900: 'Geologica-Black.ttf'},
+    hos: {400: 'HarmonyOS_Sans_SC_Regular.ttf', 500: 'HarmonyOS_Sans_SC_Medium.ttf', 600: 'HarmonyOS_Sans_SC_Bold.ttf', 700: 'HarmonyOS_Sans_SC_Bold.ttf', 900: 'HarmonyOS_Sans_SC_Black.ttf'}
+  };
+  var WEIGHTS = [400, 500, 600, 700, 900];
+  var fontJobs = {};
+  function famName(k, w){ return (k === 'geo' ? 'IGeo' : 'IHos') + w; }
+  function loadFont(k, w){
+    var key = k + w;
+    if(!fontJobs[key]){
+      var ff = new FontFace(famName(k, w), 'url(fonts/' + FONT_FILES[k][w] + ')');
+      fontJobs[key] = ff.load().then(function(f){ document.fonts.add(f); }).catch(function(){ /* falls back to system fonts */ });
     }
-    var rows = [];
-    for(var y = Math.round(ah*0.45); y < Math.round(ah*0.92); y++){
-      var cnt = 0, lo = -1, hi = -1;
-      for(var x = 0; x < aw; x++){
-        if(isBar((y*aw + x)*4)){ cnt++; if(lo < 0) lo = x; hi = x; }
-      }
-      var span = hi - lo + 1;
-      rows.push({y:y, ok: cnt >= aw*0.4 && span >= aw*0.55 && cnt >= span*0.6, cnt:cnt, lo:lo, hi:hi});
-    }
-    var best = null, i = 0;
-    while(i < rows.length){
-      if(!rows[i].ok){ i++; continue; }
-      var j = i, sum = 0; while(j < rows.length && rows[j].ok){ sum += rows[j].cnt; j++; }
-      var h = j - i;
-      if(h >= ah*0.012 && (!best || sum > best.sum)) best = {a:i, b:j-1, h:h, sum:sum};
-      i = j;
-    }
-    if(!best) return null;
-    var y0 = rows[best.a].y, h = best.h;
-    var yt = Math.min(rows[best.b].y, y0 + Math.max(1, Math.round(h*0.12)));
-    var rowT = rows[yt - rows[0].y];
-    var lo = rowT.lo, hi = rowT.hi;
-    function px(x, y){
-      var sx = 0, sy = 0, sz = 0, n = 0;
-      for(var dy = -1; dy <= 1; dy++) for(var dx = -1; dx <= 1; dx++){
-        var q = ((y+dy)*aw + (x+dx))*4; sx += d[q]; sy += d[q+1]; sz += d[q+2]; n++;
-      }
-      return 'rgb(' + Math.round(sx/n) + ',' + Math.round(sy/n) + ',' + Math.round(sz/n) + ')';
-    }
-    var stops = [0,.25,.5,.75,1].map(function(f){
-      return [f, px(Math.round(lo + 3 + f*(hi - lo - 6)), yt)];
+    return fontJobs[key];
+  }
+  var CJK = /[\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF\u3000-\u303F]|[\uD840-\uD87F][\uDC00-\uDFFF]/;
+  function hasCJK(s){ return CJK.test(s || ''); }
+  function ensureFonts(valsList){
+    if(!ev) return Promise.resolve();
+    var jobs = [];
+    ev.fields.forEach(function(f){
+      jobs.push(loadFont('geo', f.weight));
+      if(f.font === 'hos' || valsList.some(function(v){ return hasCJK(v && v[f.id]); })) jobs.push(loadFont('hos', f.weight));
     });
-    return {
-      PILL: { x: lo/k, y: y0/k, w: (hi - lo + 1)/k, h: (h)/k, r: h/k*0.21 },
-      STOPS: stops
-    };
+    return Promise.all(jobs);
   }
+  function fontCss(f, px){ var a = famName('geo', f.weight), b = famName('hos', f.weight); return f.weight + ' ' + px + 'px "' + (f.font === 'hos' ? b + '","' + a : a + '","' + b) + '",sans-serif'; }
 
-  function tplMsg(t, warn){
-    var h = $('tplHint');
-    if(!h) return;
-    h.className = 'hint' + (warn ? ' tplhint-warn' : '');
-    h.textContent = t;
+  /* ======================= events / template ======================= */
+  var events = [], ev = null, evId = '', img = null, guests = [], guestsText = '', evLoadTok = 0;
+  function defaultField(id){
+    return {id: id || 'company', label: {en: 'Company name', id: 'Nama perusahaan', zh: '公司名称'}, required: true,
+            x: 100, y: 100, w: 600, h: 60, style: 'text', stops: ['#3756A8'], radius: 8, bleed: 1, color: '#1C2340',
+            font: 'geo', weight: 500, size: 36, min: 14, track: 0, pad: 3.75, align: 'center', maxLines: 1, lineGap: 1.2, caps: true};
   }
-
-  function setTemplate(src, label, isCustom){
-    return new Promise(function(resolve, reject){
-      var im = new Image();
-      im.crossOrigin = 'anonymous';
-      im.onload = function(){
-        var iw = im.naturalWidth, ih = im.naturalHeight, note = '', warn = false;
-        var det = null;
-        try{ det = detectBar(im); }catch(e){}
-        if(det){
-          PILL = det.PILL; STOPS = det.STOPS;
-        } else {
-          var kx = iw / DEF.W, ky = ih / DEF.H;
-          PILL = {x:DEF.PILL.x*kx, y:DEF.PILL.y*ky, w:DEF.PILL.w*kx, h:DEF.PILL.h*ky, r:DEF.PILL.r*kx};
-          STOPS = DEF.STOPS;
-          note = 'The "Company Name" bar was not detected, so the default position is used. Check the preview.';
-          warn = true;
-        }
-        W = iw; H = ih; tpl = im;
-        if($('tplName')) $('tplName').textContent = label || 'template.jpg';
-        if($('tplReset')) $('tplReset').hidden = !isCustom;
-        resolve({note: note, warn: warn});
-      };
-      im.onerror = function(){ reject(new Error('Could not load template.jpg. Make sure template.jpg is uploaded in the same folder as index.html.')); };
-      im.src = src;
+  function normalize(t){
+    t = t || {};
+    t.fields = (t.fields || []).map(function(f){ return Object.assign(defaultField(f.id), f); });
+    t.qr = Object.assign({on: false, x: 40, y: 40, size: 180, fg: '#000000', bg: '#FFFFFF', quiet: 2, text: 'WEICHAI|{event_id}|{no}|{company}'}, t.qr || {});
+    t.name = Object.assign({en: '', id: '', zh: ''}, t.name || {});
+    t.dateText = Object.assign({en: '', id: '', zh: ''}, t.dateText || {});
+    t.captions = Object.assign({en: '', id: '', zh: ''}, t.captions || {});
+    t.width = t.width || 1080; t.height = t.height || 1920; t.image = t.image || 'template.jpg';
+    return t;
+  }
+  function evName(lang){ return ev ? (ev.name[lang || LANG] || ev.name.en || ev.id || '') : ''; }
+  function loadImage(src){
+    return new Promise(function(res, rej){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ rej(new Error('image')); }; im.src = src; });
+  }
+  function getJSON(u){ return fetch(u + (u.indexOf('?') > -1 ? '&' : '?') + 'v=' + Date.now(), {cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }); }
+  function getText(u){ return fetch(u + '?v=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }); }
+  function parseGuests(text){
+    var rows = readCsv(text || '')[0].rows;
+    if(!rows.length) return [];
+    var head = rows[0].map(function(h){ return clean(h).toLowerCase(); }), map = {};
+    ev.fields.forEach(function(f){
+      var cand = [f.id, f.label.en, f.label.id, f.label.zh].filter(Boolean).map(function(s){ return s.toLowerCase(); });
+      var ix = head.findIndex(function(h){ return cand.indexOf(h) > -1; });
+      if(ix > -1) map[f.id] = ix;
+    });
+    var hasHead = Object.keys(map).length > 0;
+    if(!hasHead) ev.fields.forEach(function(f, i){ map[f.id] = i; });
+    return rows.slice(hasHead ? 1 : 0).map(function(r){
+      var v = {}; ev.fields.forEach(function(f){ v[f.id] = map[f.id] != null ? clean(r[map[f.id]]) : ''; }); return v;
+    }).filter(function(v){ return ev.fields.some(function(f){ return v[f.id]; }); });
+  }
+  function loadEvents(){
+    return getJSON('events/index.json').then(function(j){
+      events = (j.events || []).slice().sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); });
     });
   }
-
-  if(isAdmin){
-    $('tplChange').addEventListener('click', function(){ $('tplFile').click(); });
-    $('tplFile').addEventListener('change', function(){
-      var f = this.files && this.files[0]; this.value = '';
-      if(!f) return;
-      if(!/^image\/(png|jpe?g|webp)$/i.test(f.type)){ tplMsg('Please choose a JPG, PNG or WebP image.', true); return; }
-      var rd = new FileReader();
-      rd.onload = function(){
-        setTemplate(rd.result, f.name + ' (local test)', true).then(function(r){
-          tplMsg(r.note || ('Previewing ' + f.name + ' (' + W + ' × ' + H + ' px). Upload as template.jpg on GitHub to apply for everyone.'), r.warn);
-          refresh();
-        }).catch(function(e){ tplMsg(e.message, true); });
-      };
-      rd.readAsDataURL(f);
-    });
-    $('tplReset').addEventListener('click', function(){
-      setTemplate(LIVE_TPL_URL, 'template.jpg', false).then(function(){
-        tplMsg('Restored live template.jpg from server.');
-        refresh();
+  function fillEventSel(){
+    var sel = $('eventSel'); sel.textContent = '';
+    events.forEach(function(e){ var o = document.createElement('option'); o.value = e.id; o.textContent = (e.name && (e.name[LANG] || e.name.en)) + (e.date ? '  ·  ' + e.date : ''); sel.appendChild(o); });
+    if(ev && !events.some(function(e){ return e.id === ev.id; })){ var o = document.createElement('option'); o.value = ev.id || '_local'; o.textContent = (evName() || 'Local design') + ' (local)'; sel.appendChild(o); }
+    sel.value = ev ? (ev.id || '_local') : evId;
+  }
+  function openEvent(id){
+    var my = ++evLoadTok, base = 'events/' + id + '/';
+    return getJSON(base + 'template.json').then(function(t){
+      t = normalize(t); t.id = t.id || id;
+      return Promise.all([loadImage(base + t.image + '?v=' + Date.now()), getText(base + 'guests.csv')]).then(function(r){
+        if(my !== evLoadTok) return;
+        setEvent(t, r[0], r[1]);
+        evId = id; ls('inv_event', id);
       });
     });
   }
+  function setEvent(t, im, gtext){
+    ev = t; img = im; guestsText = gtext || ''; guests = parseGuests(guestsText);
+    if(editIdx >= 0){ editIdx = -1; $('editBar').hidden = true; }
+    buildFieldInputs(); restoreDraft(); fillEventSel(); syncEventInfo(); syncCaption(); syncOutInfo();
+    batch = []; $('batchOut').hidden = true; $('picker').hidden = true; $('impBox').hidden = true;
+    if($('list').value.trim()) build(true);
+    refresh();
+    if(ADMIN) adminLoad();
+  }
+  function syncEventInfo(){
+    if(!ev) return;
+    $('eventLine').textContent = evName() + (ev.dateText[LANG] || ev.dateText.en ? '  ·  ' + (ev.dateText[LANG] || ev.dateText.en) : '');
+    $('eventInfo').textContent = T('eventInfo', {w: ev.width, h: ev.height, f: ev.fields.length, q: ev.qr.on ? T('withQr') : '', g: guests.length ? T('withGuests', {n: guests.length}) : ''});
+    var hint = ev.fields.length > 1 ? T('listHintN', {f: ev.fields.map(function(f){ return '<b>' + esc(f.label[LANG] || f.label.en || f.id) + '</b>'; }).join(' | ')}) : T('listHint1');
+    $('listHint').innerHTML = hint;
+    var ph = ev.fields.map(function(f, i){ return i === 0 ? (guests[0] ? ev.fields.map(function(g){ return guests[0][g.id] || ''; }).filter(Boolean).join(' | ') : 'PT ABC') : ''; });
+    $('list').placeholder = ph[0] + '\n' + (guests[1] ? ev.fields.map(function(g){ return guests[1][g.id] || ''; }).filter(Boolean).join(' | ') : 'PT XUGONG 徐工');
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
 
-  /* ---------- single guest ---------- */
+  /* ======================= text layout per field ======================= */
+  function upLatin(s){ return s.toUpperCase(); }
+  function splitScripts(s){                      // "PT XUGONG 徐工" → ["PT XUGONG", "徐工"]
+    var chars = Array.from(s), first = null;
+    for(var i = 0; i < chars.length; i++){
+      var c = chars[i], t = hasCJK(c) ? 'c' : (/[A-Za-z\u00C0-\u024F]/.test(c) ? 'l' : null);
+      if(!t) continue;
+      if(first === null) first = t;
+      else if(t !== first){
+        var j = i; while(j > 0 && /[\s(（\[【-]/.test(chars[j - 1])) j--;
+        var a = clean(chars.slice(0, j).join('')), b = clean(chars.slice(j).join(''));
+        return a && b ? [a, b] : null;
+      }
+    }
+    return null;
+  }
+  var meas = document.createElement('canvas').getContext('2d');
+  function measure(ctx, f, text, size){
+    ctx.font = fontCss(f, size);
+    var chars = Array.from(text), adv = [], prev = 0, tr = f.track / 1000 * size;
+    for(var i = 0; i < chars.length; i++){ var cur = ctx.measureText(chars.slice(0, i + 1).join('')).width; adv.push(cur - prev); prev = cur; }
+    return {text: text, chars: chars, adv: adv, tr: tr, w: prev + tr * Math.max(0, chars.length - 1), size: size};
+  }
+  function fitLine(ctx, f, text, maxSize){
+    var availW = f.w * (1 - 2 * f.pad / 100), L = measure(ctx, f, text, maxSize);
+    if(L.w > availW){ var s = Math.max(4, maxSize * availW / L.w * 0.995); L = measure(ctx, f, text, s); }
+    return L;
+  }
+  function layoutField(ctx, f, raw){
+    var res = {lines: [], size: 0, warn: null};
+    var expl = String(raw || '').split(/\r?\n/).map(clean).filter(Boolean);
+    if(f.caps) expl = expl.map(upLatin);
+    if(!expl.length) return res;
+    var parts = null;
+    if(expl.length >= 2 && f.maxLines >= 2) parts = expl.slice(0, 2);
+    else {
+      var one = expl.join('  ');
+      var sp = splitScripts(one);
+      var L1 = fitLine(ctx, f, sp ? sp.join('  ') : one, f.size);
+      if(sp && f.maxLines >= 2 && L1.size < f.size * 0.85) parts = sp;
+      else { res.lines = [L1]; res.size = L1.size; }
+    }
+    if(parts){
+      var cap = Math.min(f.size, f.h * 0.9 / (1 + f.lineGap));
+      var Ls = parts.map(function(p){ return fitLine(ctx, f, p, cap); });
+      var s = Math.min.apply(null, Ls.map(function(L){ return L.size; }));
+      res.lines = parts.map(function(p){ return measure(ctx, f, p, s); }); res.size = s;
+    }
+    res.size = Math.round(res.size * 10) / 10;
+    if(res.size < f.min) res.warn = T('w_small', {f: f.label[LANG] || f.label.en || f.id, s: res.size});
+    return res;
+  }
+  function rr(ctx, x, y, w, h, r){
+    r = Math.max(0, Math.min(r, h / 2, w / 2));
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function vars(vals, no, lang){
+    var v = {event: evName(lang), event_id: ev.id || '', date: ev.dateText[lang] || ev.dateText.en || '', no: String(no || 1).padStart(3, '0')};
+    ev.fields.forEach(function(f){ v[f.id] = clean(String(vals[f.id] || '').replace(/\r?\n/g, ' ')); });
+    return v;
+  }
+  function fill(tpl, v){ return String(tpl || '').replace(/\{([a-z0-9_]+)\}/gi, function(m, k){ return k in v ? v[k] : m; }); }
+
+  /* ======================= drawing ======================= */
+  function render(cv, vals, no, k, opts){
+    opts = opts || {};
+    var W = Math.round(ev.width * k), H = Math.round(ev.height * k);
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d'), warns = [];
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    ctx.imageSmoothingQuality = 'high';
+    if(img) ctx.drawImage(img, 0, 0, W, H);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ev.fields.forEach(function(f){
+      if(f.style !== 'text'){
+        var b = f.bleed || 0;
+        rr(ctx, f.x - b, f.y - b, f.w + 2 * b, f.h + 2 * b, f.style === 'pill' ? f.radius + b : (f.radius || 0));
+        var st = (f.stops || []).filter(Boolean);
+        if(st.length > 1){ var g = ctx.createLinearGradient(f.x, 0, f.x + f.w, 0); st.forEach(function(c, i){ g.addColorStop(i / (st.length - 1), c); }); ctx.fillStyle = g; }
+        else ctx.fillStyle = st[0] || '#ffffff';
+        ctx.fill();
+      }
+      var Lf = layoutField(ctx, f, opts.ghost ? (f.label[LANG] || f.label.en || f.id) : vals[f.id]);
+      if(Lf.warn) warns.push(Lf.warn);
+      ctx.fillStyle = f.color; ctx.globalAlpha = opts.ghost ? 0.55 : 1;
+      var cy = f.y + f.h / 2, n = Lf.lines.length, gap = f.lineGap * Lf.size;
+      Lf.lines.forEach(function(L, i){
+        ctx.font = fontCss(f, L.size);
+        var pad = f.w * f.pad / 100, x = f.align === 'left' ? f.x + pad : f.align === 'right' ? f.x + f.w - pad - L.w : f.x + (f.w - L.w) / 2;
+        var y = cy + (i - (n - 1) / 2) * gap + 0.35 * L.size;
+        if(!L.tr){ ctx.fillText(L.text, x, y); }
+        else for(var j = 0; j < L.chars.length; j++){ ctx.fillText(L.chars[j], x, y); x += L.adv[j] + L.tr; }
+      });
+      ctx.globalAlpha = 1;
+    });
+    if(ev.qr.on && $('showQr').value === '1'){
+      var q = ev.qr, txt = fill(q.text, vars(vals, no, 'en'));
+      try{
+        var code = QR.encode(txt), m = q.size / (code.size + 2 * q.quiet);
+        ctx.fillStyle = q.bg; ctx.fillRect(q.x, q.y, q.size, q.size);
+        ctx.fillStyle = q.fg;
+        for(var yy = 0; yy < code.size; yy++) for(var xx = 0; xx < code.size; xx++)
+          if(code.get(xx, yy)) ctx.fillRect(q.x + (xx + q.quiet) * m, q.y + (yy + q.quiet) * m, m + 0.02 * m, m + 0.02 * m);
+      }catch(e){ warns.push(T('w_qr')); }
+    }
+    if(opts.overlay) drawOverlay(ctx);
+    return warns;
+  }
+
+  /* ======================= output files ======================= */
+  var off = document.createElement('canvas');
+  function settings(){ return {scale: parseFloat($('scale').value) || 1, q: parseFloat($('quality').value) || 0.88}; }
+  function toJpeg(cv, q){ return new Promise(function(res){ cv.toBlob(res, 'image/jpeg', q); }).then(function(b){ return b.arrayBuffer(); }).then(function(ab){ return new Uint8Array(ab); }); }
+  function renderJpeg(vals, no, kind){
+    return ensureFonts([vals]).then(function(){
+      var s = settings();
+      if(kind === 'wa'){
+        var k = Math.min(1, 1080 / ev.width);
+        render(off, vals, no, k);
+        var qs = [0.82, 0.74, 0.66, 0.58], i = 0;
+        var tryQ = function(){ return toJpeg(off, qs[i]).then(function(u){ if(u.length > 520000 && i < qs.length - 1){ i++; return tryQ(); } return u; }); };
+        return tryQ().then(function(u){ return {u8: u, w: off.width, h: off.height}; });
+      }
+      render(off, vals, no, s.scale);
+      return toJpeg(off, s.q).then(function(u){ return {u8: u, w: off.width, h: off.height}; });
+    });
+  }
+  var enc = new TextEncoder();
+  function buildPdf(imgs){
+    var parts = [], pos = 0, xref = [];
+    function add(x){ var u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); pos += u.length; }
+    function obj(n, head, bin, tail){ xref[n] = pos; add(n + ' 0 obj\n' + head); if(bin){ add(bin); add(tail); } add('\nendobj\n'); }
+    add('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [' + imgs.map(function(_, i){ return (3 + 3 * i) + ' 0 R'; }).join(' ') + '] /Count ' + imgs.length + ' >>');
+    imgs.forEach(function(im, i){
+      var pg = 3 + 3 * i, ct = pg + 1, ix = pg + 2, PW = (ev.width * 0.75).toFixed(2), PH = (ev.height * 0.75).toFixed(2);
+      obj(pg, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + ix + ' 0 R >> >> /Contents ' + ct + ' 0 R >>');
+      var c = 'q\n' + PW + ' 0 0 ' + PH + ' 0 0 cm\n/Im0 Do\nQ';
+      obj(ct, '<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream');
+      obj(ix, '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.u8.length + ' >>\nstream\n', im.u8, '\nendstream');
+    });
+    var n = 3 + 3 * imgs.length, start = pos, x = 'xref\n0 ' + n + '\n0000000000 65535 f \n';
+    for(var i = 1; i < n; i++) x += String(xref[i]).padStart(10, '0') + ' 00000 n \n';
+    add(x + 'trailer\n<< /Size ' + n + ' /Root 1 0 R >>\nstartxref\n' + start + '\n%%EOF\n');
+    return new Blob(parts, {type: 'application/pdf'});
+  }
+  var CRC = (function(){ var t = new Uint32Array(256); for(var n = 0; n < 256; n++){ var c = n; for(var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u){ var c = 0xFFFFFFFF; for(var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function buildZip(files){            // files: [{name, u8}] – stored (no compression), UTF-8 names
+    var parts = [], cd = [], pos = 0, d = new Date();
+    var time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    var date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    files.forEach(function(f){
+      var nm = enc.encode(f.name), crc = crc32(f.u8), sz = f.u8.length;
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
+      h.setUint32(18, sz, true); h.setUint32(22, sz, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(10, 0, true); c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true);
+      c.setUint32(20, sz, true); c.setUint32(24, sz, true); c.setUint16(28, nm.length, true);
+      c.setUint32(42, pos, true);
+      cd.push(new Uint8Array(c.buffer), nm);
+      parts.push(new Uint8Array(h.buffer), nm, f.u8);
+      pos += 30 + nm.length + sz;
+    });
+    var cdSize = cd.reduce(function(a, u){ return a + u.length; }, 0);
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, cdSize, true); e.setUint32(16, pos, true);
+    return new Blob(parts.concat(cd, [new Uint8Array(e.buffer)]), {type: 'application/zip'});
+  }
+  function safe(t){ return clean(t).replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').slice(0, 70).trim() || 'guest'; }
+  function mainText(vals){ return ev.fields.map(function(f){ return clean(String(vals[f.id] || '').replace(/\r?\n/g, ' ')); }).filter(Boolean).join(' - '); }
+  function fname(vals){ return 'Invitation - ' + safe(mainText(vals)); }
+  function save(blob, filename){
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 8000);
+  }
+  function copyText(t, btn){
+    var done = function(){ if(btn){ var o = btn.textContent; btn.textContent = T('copied'); setTimeout(function(){ btn.textContent = o; }, 1400); } };
+    if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+    function fallback(){ var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} ta.remove(); done(); }
+  }
+
+  /* ======================= single invitation ======================= */
+  function buildFieldInputs(){
+    var box = $('fieldInputs'); box.textContent = '';
+    ev.fields.forEach(function(f, i){
+      var d = document.createElement('div'); d.className = 'field';
+      var lb = document.createElement('label'); lb.htmlFor = 'fv_' + f.id;
+      lb.textContent = (f.label[LANG] || f.label.en || f.id) + (f.required ? '' : ' (' + T('optional') + ')');
+      var ta = document.createElement('textarea'); ta.id = 'fv_' + f.id; ta.rows = i === 0 ? 3 : 2; ta.className = 'fv'; ta.dataset.f = f.id;
+      ta.placeholder = i === 0 ? I18N.fieldPh[0] : (f.label.en || f.id);
+      ta.addEventListener('input', function(){ refresh(); saveDraft(); });
+      d.appendChild(lb); d.appendChild(ta); box.appendChild(d);
+    });
+  }
+  function singleVals(){ var v = {}; ev.fields.forEach(function(f){ var el = $('fv_' + f.id); v[f.id] = el ? el.value : ''; }); return v; }
+  function isEmpty(vals){ return !ev.fields.some(function(f){ return clean(vals[f.id]); }); }
   var token = 0;
   function refresh(){
-    var name = $('company').value;
-    var my = ++token;
-    prepare(name).then(function(){ if(my === token) draw($('pc'), name, Math.min(1, 1063 / W)); });
+    if(!ev) return;
+    var vals = singleVals(), my = ++token, ghost = isEmpty(vals), no = editIdx >= 0 ? editIdx + 1 : 1;
+    ensureFonts([vals]).then(function(){
+      if(my !== token) return;
+      var k = Math.min(1, 1500 / Math.max(ev.width, ev.height));
+      var w = render($('pc'), vals, no, k, {ghost: ghost, overlay: ADMIN && adminOpen()});
+      var m = $('meta'); m.textContent = '';
+      m.appendChild(document.createTextNode(ghost ? T('example') : ev.width + ' × ' + ev.height + ' px'));
+      w.forEach(function(x){ var d = document.createElement('div'); d.className = 'w'; d.textContent = '⚠ ' + x; m.appendChild(d); });
+      syncCaption();
+    });
   }
-  $('company').addEventListener('input', refresh);
-  $('dlJpg').addEventListener('click', function(){
-    var n = $('company').value;
-    if(!clean(n)){ setStatus('Enter a company name first.'); return; }
+  function single(kind){
+    var vals = singleVals();
+    if(isEmpty(vals)){ setStatus(T('typeFirst')); return; }
     setStatus('');
-    jpegBlob(n).then(function(b){ save(b, 'Invitation - ' + safe(n) + '.jpg'); });
-  });
-  $('dlPdf').addEventListener('click', function(){
-    var n = $('company').value;
-    if(!clean(n)){ setStatus('Enter a company name first.'); return; }
-    setStatus('');
-    pdfBlob(n).then(function(b){ save(b, 'Invitation - ' + safe(n) + '.pdf'); })
-      .catch(function(e){ setStatus(e.message); });
-  });
+    var no = editIdx >= 0 ? editIdx + 1 : 1;
+    renderJpeg(vals, no, kind === 'wa' ? 'wa' : 'jpg').then(function(r){
+      if(kind === 'pdf') save(buildPdf([r]), fname(vals) + '.pdf');
+      else save(new Blob([r.u8], {type: 'image/jpeg'}), fname(vals) + (kind === 'wa' ? ' (WA)' : '') + '.jpg');
+    }).catch(function(e){ setStatus(T('failed') + e.message); });
+  }
+  $('dlJpg').addEventListener('click', function(){ single('jpg'); });
+  $('dlWa').addEventListener('click', function(){ single('wa'); });
+  $('dlPdf').addEventListener('click', function(){ single('pdf'); });
 
-  /* ---------- multiple guests ---------- */
+  /* ======================= WhatsApp message ======================= */
+  function capKey(){ return 'inv_cap_' + (ev && ev.id) + '_' + $('capLang').value; }
+  function capTemplate(){ var o = ls(capKey()); return o != null ? o : (ev.captions[$('capLang').value] || ev.captions.en || ''); }
+  function caption(vals, no){ return fill(capTemplate(), vars(vals, no, $('capLang').value)); }
+  function syncCaption(){
+    if(!ev) return;
+    var vals = singleVals();
+    $('capOut').value = isEmpty(vals) ? '' : caption(vals, editIdx >= 0 ? editIdx + 1 : 1);
+    if(document.activeElement !== $('capTpl')) $('capTpl').value = capTemplate();
+    $('capVarList').textContent = ['{event}', '{date}', '{no}'].concat(ev.fields.map(function(f){ return '{' + f.id + '}'; })).join('  ');
+  }
+  $('capLang').addEventListener('change', function(){ saveSettings(); syncCaption(); });
+  $('capCopy').addEventListener('click', function(){ copyText($('capOut').value, $('capCopy')); });
+  $('capEditBtn').addEventListener('click', function(){ $('capEditBox').hidden = !$('capEditBox').hidden; });
+  $('capTpl').addEventListener('input', function(){ ls(capKey(), $('capTpl').value); syncCaption(); });
+  $('capReset').addEventListener('click', function(){ try{ localStorage.removeItem(capKey()); }catch(e){} $('capTpl').value = capTemplate(); syncCaption(); });
+
+  /* ======================= multiple invitations ======================= */
   var batch = [];
+  function parseLine(row){
+    var parts = (row.indexOf('\t') > -1 ? row.split('\t') : row.split('|')).map(clean);
+    while(parts.length && !parts[parts.length - 1]) parts.pop();
+    var n = ev.fields.length, v = {};
+    if(parts.length > n){ parts = parts.slice(0, n - 1).concat([parts.slice(n - 1).filter(Boolean).join('\n')]); }
+    ev.fields.forEach(function(f, i){ v[f.id] = parts[i] || ''; });
+    return v;
+  }
+  function serialize(v){
+    var p = ev.fields.map(function(f){ return String(v[f.id] || '').split(/\r?\n/).map(clean).filter(Boolean).join(' | '); });
+    while(p.length > 1 && !p[p.length - 1]) p.pop();
+    return ev.fields.length === 1 ? p[0] : p.join(' | ');
+  }
   function parseList(text){
-    var seen = {}, out = [];
-    text.split(/\r?\n/).forEach(function(line){
-      var c = line.indexOf('\t') > -1 ? line.split('\t').pop() : line;
-      c = clean(c);
-      var key = c.toLowerCase();
-      if(!c || key === 'perusahaan' || key === 'company' || seen[key]) return;
-      seen[key] = 1; out.push(c);
+    var seen = {}, out = [], dup = 0;
+    text.split(/\r?\n/).forEach(function(row, rowNo){
+      if(!clean(row)) return;
+      var v = parseLine(row);
+      if(isEmpty(v)) return;
+      var key = ev.fields.map(function(f){ return clean(v[f.id]).toLowerCase(); }).join('\u0001');
+      if(seen[key]){ dup++; return; }
+      seen[key] = 1; out.push({vals: v, src: rowNo});
+    });
+    out.dup = dup; return out;
+  }
+  var thumbTok = 0;
+  function fillThumbs(){
+    var box = $('thumbs'), my = ++thumbTok, i = 0, bad = 0;
+    box.textContent = '';
+    var cells = batch.map(function(e, idx){
+      var d = document.createElement('div'); d.className = 'th';
+      var cv = document.createElement('canvas'); d.appendChild(cv);
+      var cap = document.createElement('div'); cap.className = 'cap'; d.appendChild(cap);
+      d.addEventListener('click', function(){ startEdit(idx); });
+      box.appendChild(d);
+      return {d: d, cv: cv, cap: cap, e: e, idx: idx};
+    });
+    ensureFonts(batch.map(function(e){ return e.vals; })).then(function step(){
+      if(my !== thumbTok) return;
+      var end = Math.min(i + 6, cells.length);
+      for(; i < end; i++){
+        var c = cells[i], w = render(c.cv, c.e.vals, c.idx + 1, 260 / ev.width);
+        if(w.length){ c.d.className = 'th bad'; c.d.title = w.join('\n'); bad++; }
+        c.cap.textContent = '';
+        var b = document.createElement('b'); b.textContent = (c.idx + 1) + '. '; c.cap.appendChild(b);
+        c.cap.appendChild(document.createTextNode(mainText(c.e.vals)));
+        if(w.length){ var x = document.createElement('div'); x.textContent = '⚠ ' + w[0]; x.style.color = '#d9534f'; c.cap.appendChild(x); }
+      }
+      if(i < cells.length) setTimeout(step, 0);
+      else {
+        var sl = $('sumline'); sl.textContent = T('nInv', {n: batch.length}) + ' · ';
+        var s = document.createElement('span');
+        if(bad){ s.className = 'bad'; s.textContent = T('needAttn', {n: bad}); } else s.textContent = T('allOk');
+        sl.appendChild(s);
+      }
+    });
+  }
+  function fillRows(){
+    var th = $('thead'), tb = $('rows'); th.textContent = ''; tb.textContent = '';
+    var hr = document.createElement('tr');
+    ['#'].concat(ev.fields.map(function(f){ return f.label[LANG] || f.label.en || f.id; })).concat(['']).forEach(function(h){ var x = document.createElement('th'); x.textContent = h; hr.appendChild(x); });
+    th.appendChild(hr);
+    batch.forEach(function(e, i){
+      var tr = document.createElement('tr');
+      var n = document.createElement('td'); n.className = 'n'; n.textContent = i + 1; tr.appendChild(n);
+      ev.fields.forEach(function(f){ var c = document.createElement('td'); c.className = 'c'; c.textContent = e.vals[f.id] || '–'; c.addEventListener('click', function(){ startEdit(i); }); tr.appendChild(c); });
+      var a = document.createElement('td'); a.className = 'a';
+      [['JPEG', 'jpg'], ['WA', 'wa'], ['PDF', 'pdf']].forEach(function(b){
+        var bt = document.createElement('button'); bt.className = 'sm'; bt.textContent = b[0];
+        bt.addEventListener('click', function(){
+          renderJpeg(e.vals, i + 1, b[1] === 'wa' ? 'wa' : 'jpg').then(function(r){
+            if(b[1] === 'pdf') save(buildPdf([r]), fname(e.vals) + '.pdf');
+            else save(new Blob([r.u8], {type: 'image/jpeg'}), fname(e.vals) + (b[1] === 'wa' ? ' (WA)' : '') + '.jpg');
+          }).catch(function(err){ setStatus(T('failed') + err.message); });
+        });
+        a.appendChild(bt);
+      });
+      var cb = document.createElement('button'); cb.className = 'sm'; cb.textContent = T('copyMsg');
+      cb.addEventListener('click', function(){ copyText(caption(e.vals, i + 1), cb); });
+      a.appendChild(cb);
+      tr.appendChild(a); tb.appendChild(tr);
+    });
+  }
+  function build(silent){
+    if(!ev) return;
+    batch = parseList($('list').value);
+    if(!batch.length){ $('batchOut').hidden = true; if(!silent) setStatus(T('listEmpty')); return; }
+    $('cnt').textContent = batch.length;
+    fillThumbs(); fillRows();
+    $('batchOut').hidden = false;
+    if(!silent) setStatus(T('nInv', {n: batch.length}) + (batch.dup ? ' · ' + T('dupRemoved', {n: batch.dup}) : '') + '.');
+  }
+  $('make').addEventListener('click', function(){ build(false); saveDraft(); });
+  function showTab(grid){ $('thumbs').hidden = !grid; $('listView').hidden = grid; $('tabGrid').classList.toggle('on', grid); $('tabList').classList.toggle('on', !grid); }
+  $('tabGrid').addEventListener('click', function(){ showTab(true); });
+  $('tabList').addEventListener('click', function(){ showTab(false); });
+
+  function parseRange(txt, total){
+    var out = [], seen = {}, tokens = (txt || '').split(/[,;\s]+/).filter(Boolean);
+    if(!tokens.length) throw new Error(T('rangeNeed'));
+    tokens.forEach(function(t){
+      var m = /^(\d*)-(\d*)$/.exec(t), a, b;
+      if(m){ a = m[1] ? +m[1] : 1; b = m[2] ? +m[2] : total; }
+      else if(/^\d+$/.test(t)) a = b = +t;
+      else throw new Error(T('rangeBad', {t: t}));
+      if(a < 1 || b > total || a > b) throw new Error(T('rangeOut', {t: t, n: total}));
+      for(var i = a; i <= b; i++) if(!seen[i]){ seen[i] = 1; out.push(i - 1); }
     });
     return out;
   }
-  function fillRows(){
-    var tb = $('rows'); tb.textContent = '';
-    batch.forEach(function(name, i){
-      var tr = document.createElement('tr');
-      var n = document.createElement('td'); n.className = 'n'; n.textContent = i + 1;
-      var c = document.createElement('td'); c.className = 'c'; c.textContent = name; c.title = 'Preview';
-      c.addEventListener('click', function(){
-        $('company').value = name; refresh();
-        $('pc').scrollIntoView({block:'nearest', behavior:'smooth'});
-      });
-      var a = document.createElement('td'); a.className = 'a';
-      var b2 = document.createElement('button'); b2.className = 'sm'; b2.textContent = 'JPEG';
-      b2.addEventListener('click', function(){ jpegBlob(name).then(function(b){ save(b, 'Invitation - ' + safe(name) + '.jpg'); }); });
-      var b3 = document.createElement('button'); b3.className = 'sm'; b3.textContent = 'PDF';
-      b3.addEventListener('click', function(){
-        pdfBlob(name).then(function(b){ save(b, 'Invitation - ' + safe(name) + '.pdf'); }).catch(function(e){ setStatus(e.message); });
-      });
-      a.appendChild(b2); a.appendChild(b3);
-      tr.appendChild(n); tr.appendChild(c); tr.appendChild(a);
-      tb.appendChild(tr);
-    });
+  function selection(){ return radio('rng') === 'range' ? parseRange($('range').value, batch.length) : batch.map(function(_, i){ return i; }); }
+  function pageLabel(idx){ return idx.length === batch.length ? 'all' : idx.length === 1 ? 'p' + (idx[0] + 1) : 'p' + (idx[0] + 1) + '-' + (idx[idx.length - 1] + 1); }
+  function captionsTxt(idx){
+    return enc.encode('\uFEFF' + idx.map(function(i){ return '#' + (i + 1) + '  ' + mainText(batch[i].vals) + '\r\n' + caption(batch[i].vals, i + 1).replace(/\n/g, '\r\n'); }).join('\r\n\r\n---------------------------------\r\n\r\n'));
   }
-
-  /* company picker (multiple choice) */
-  var picked = {};
-  function updCount(){ $('pickCount').textContent = Object.keys(picked).length; }
-  function visibleNames(){
-    var q = $('pickSearch').value.trim().toLowerCase();
-    return SAMPLE.filter(function(n){ return !q || n.toLowerCase().indexOf(q) > -1; });
-  }
-  function renderPick(){
-    var box = $('pickList'); box.textContent = '';
-    var names = visibleNames();
-    if(!names.length){
-      var e = document.createElement('div'); e.className = 'pick-empty'; e.textContent = 'No match.'; box.appendChild(e);
-    }
-    names.forEach(function(name){
-      var lab = document.createElement('label'); lab.className = 'pick-item';
-      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!picked[name];
-      cb.addEventListener('change', function(){ if(cb.checked) picked[name] = 1; else delete picked[name]; updCount(); });
-      var sp = document.createElement('span'); sp.textContent = name;
-      lab.appendChild(cb); lab.appendChild(sp); box.appendChild(lab);
-    });
-    updCount();
-  }
-  $('sample').addEventListener('click', function(){
-    var p = $('picker');
-    if(!p.hidden){ p.hidden = true; return; }
-    picked = {}; $('pickSearch').value = '';
-    renderPick(); p.hidden = false;
-  });
-  $('pickSearch').addEventListener('input', renderPick);
-  $('pickAll').addEventListener('click', function(){ visibleNames().forEach(function(n){ picked[n] = 1; }); renderPick(); });
-  $('pickNone').addEventListener('click', function(){ picked = {}; renderPick(); });
-  $('pickCancel').addEventListener('click', function(){ $('picker').hidden = true; });
-  $('pickAdd').addEventListener('click', function(){
-    var chosen = SAMPLE.filter(function(n){ return picked[n]; });
-    if(!chosen.length){ setStatus('Select at least one company.'); return; }
-    var have = {};
-    parseList($('list').value).forEach(function(n){ have[n.toLowerCase()] = 1; });
-    var add = chosen.filter(function(n){ return !have[n.toLowerCase()]; });
-    var cur = $('list').value.replace(/\s+$/, '');
-    $('list').value = (cur ? cur + '\n' : '') + add.join('\n');
-    $('picker').hidden = true;
-    setStatus(add.length + ' companies added to the list.');
-  });
-  $('make').addEventListener('click', function(){
-    batch = parseList($('list').value);
-    if(!batch.length){ $('batchOut').hidden = true; setStatus('The list is empty.'); return; }
-    fillRows();
-    $('batchOut').hidden = false;
-    setStatus(batch.length + ' companies.');
-  });
-
-  function zipAll(kind){
-    if(!window.JSZip){ setStatus('ZIP library not loaded (internet connection required).'); return; }
-    if(kind === 'pdf' && !(window.jspdf && window.jspdf.jsPDF)){ setStatus('PDF library not loaded (internet connection required).'); return; }
-    var btns = [$('zipJpg'), $('zipPdf'), $('make')];
-    btns.forEach(function(b){ b.disabled = true; });
-    var zip = new window.JSZip(), used = {}, i = 0;
+  document.querySelectorAll('input[name="fmt"]').forEach(function(r){ r.addEventListener('change', function(){ $('pdfMode').hidden = radio('fmt') !== 'pdf'; }); });
+  $('range').addEventListener('focus', function(){ setRadio('rng', 'range'); });
+  var busyNow = false;
+  function busy(on){ busyNow = on; ['export', 'make', 'capsBtn'].forEach(function(id){ $(id).disabled = on; }); }
+  $('export').addEventListener('click', function(){
+    if(busyNow) return;
+    var idx, fmt = radio('fmt');
+    try{ idx = selection(); }catch(e){ setStatus(e.message); return; }
+    var combine = fmt === 'pdf' && radio('pdfm') === 'one';
+    busy(true);
+    var files = [], imgs = [], k = 0, pad = String(batch.length).length, used = {};
     function next(){
-      if(i >= batch.length) return Promise.resolve();
-      var name = batch[i];
-      setStatus('Processing ' + (i + 1) + ' / ' + batch.length + ' …');
-      var p = kind === 'pdf' ? pdfBlob(name) : jpegBlob(name);
-      return p.then(function(blob){
-        var base = 'Invitation - ' + safe(name), fn = base, k = 2;
-        while(used[fn.toLowerCase()]) fn = base + ' (' + (k++) + ')';
-        used[fn.toLowerCase()] = 1;
-        zip.file(fn + '.' + (kind === 'pdf' ? 'pdf' : 'jpg'), blob);
-        i++;
-        return tick();
-      }).then(next);
+      if(k >= idx.length) return Promise.resolve();
+      var i = idx[k], e = batch[i];
+      setStatus(T('rendering', {i: k + 1, n: idx.length}));
+      return renderJpeg(e.vals, i + 1, fmt === 'wa' ? 'wa' : 'jpg').then(function(r){
+        if(combine) imgs.push(r);
+        else {
+          var base = String(i + 1).padStart(pad, '0') + ' ' + fname(e.vals), fn = base, c = 2;
+          while(used[fn.toLowerCase()]) fn = base + ' (' + (c++) + ')';
+          used[fn.toLowerCase()] = 1;
+          if(fmt === 'pdf') return buildPdf([r]).arrayBuffer().then(function(ab){ files.push({name: fn + '.pdf', u8: new Uint8Array(ab)}); });
+          files.push({name: fn + (fmt === 'wa' ? ' (WA)' : '') + '.jpg', u8: r.u8});
+        }
+      }).then(function(){ k++; return tick(); }).then(next);
     }
     next().then(function(){
-      setStatus('Building ZIP …');
-      return zip.generateAsync({type:'blob'});
-    }).then(function(b){
-      save(b, 'Invitations ' + (kind === 'pdf' ? 'PDF' : 'JPEG') + '.zip');
-      setStatus('Done: ' + batch.length + ' files.');
-    }).catch(function(e){
-      setStatus('Failed: ' + e.message);
-    }).then(function(){
-      btns.forEach(function(b){ b.disabled = false; });
+      setStatus(T('saving'));
+      var tag = safe(ev.id || 'event');
+      if(combine){ save(buildPdf(imgs), 'Invitations ' + tag + ' ' + pageLabel(idx) + '.pdf'); return T('donePdf', {n: imgs.length}); }
+      if(files.length === 1){ save(new Blob([files[0].u8], {type: fmt === 'pdf' ? 'application/pdf' : 'image/jpeg'}), files[0].name.replace(/^\d+ /, '')); return T('doneFiles', {n: 1}); }
+      files.push({name: '00 WhatsApp messages (' + $('capLang').value.toUpperCase() + ').txt', u8: captionsTxt(idx)});
+      save(buildZip(files), 'Invitations ' + tag + ' ' + (fmt === 'pdf' ? 'PDF' : fmt === 'wa' ? 'WhatsApp' : 'JPEG') + ' ' + pageLabel(idx) + '.zip');
+      return T('doneFiles', {n: files.length});
+    }).then(function(m){ setStatus(m); }, function(e){ setStatus(T('failed') + e.message); }).then(function(){ busy(false); });
+  });
+  $('capsBtn').addEventListener('click', function(){
+    var idx; try{ idx = selection(); }catch(e){ setStatus(e.message); return; }
+    save(new Blob([captionsTxt(idx)], {type: 'text/plain'}), 'WhatsApp messages ' + safe(ev.id || 'event') + ' (' + $('capLang').value.toUpperCase() + ').txt');
+  });
+
+  /* ======================= guest list picker ======================= */
+  var picked = {};
+  function guestLabel(g){ return ev.fields.map(function(f){ return g[f.id]; }).filter(Boolean).join(' | '); }
+  function fillPicker(){
+    var q = clean($('pickSearch').value).toLowerCase(), box = $('pickList'); box.textContent = '';
+    guests.forEach(function(g, i){
+      var t = guestLabel(g); if(q && t.toLowerCase().indexOf(q) < 0) return;
+      var lb = document.createElement('label'); lb.className = 'opt pk';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!picked[i];
+      cb.addEventListener('change', function(){ if(cb.checked) picked[i] = 1; else delete picked[i]; syncPickCount(); });
+      lb.appendChild(cb); lb.appendChild(document.createTextNode(' ' + t)); box.appendChild(lb);
+    });
+    syncPickCount();
+  }
+  function syncPickCount(){ $('pickCount').textContent = Object.keys(picked).length; }
+  $('guestBtn').addEventListener('click', function(){
+    if(!guests.length){ setStatus(T('noGuests')); return; }
+    picked = {}; $('pickSearch').value = ''; $('pickSearch').placeholder = T('pickSearch'); $('picker').hidden = false; fillPicker();
+  });
+  $('pickSearch').addEventListener('input', fillPicker);
+  $('pickAll').addEventListener('click', function(){
+    var q = clean($('pickSearch').value).toLowerCase();
+    guests.forEach(function(g, i){ if(!q || guestLabel(g).toLowerCase().indexOf(q) > -1) picked[i] = 1; }); fillPicker();
+  });
+  $('pickNone').addEventListener('click', function(){ picked = {}; fillPicker(); });
+  $('pickCancel').addEventListener('click', function(){ $('picker').hidden = true; });
+  $('pickAdd').addEventListener('click', function(){
+    var lines = Object.keys(picked).map(Number).sort(function(a, b){ return a - b; }).map(function(i){ return serialize(guests[i]); });
+    if(!lines.length) return;
+    var cur = $('list').value.replace(/\s+$/, '');
+    $('list').value = (cur ? cur + '\n' : '') + lines.join('\n');
+    $('picker').hidden = true; build(false); saveDraft();
+  });
+
+  /* ======================= edit from list ======================= */
+  var editIdx = -1;
+  function startEdit(i){
+    var e = batch[i]; if(!e) return;
+    editIdx = i;
+    ev.fields.forEach(function(f){ var el = $('fv_' + f.id); if(el) el.value = String(e.vals[f.id] || '').split(/\r?\n/).join('\n'); });
+    $('editNo').textContent = '#' + (i + 1); $('editBar').hidden = false;
+    showPreview(true);
+    var sp = panelEl('single'); if(sp && sp.classList.contains('collapsed')){ setCollapsed(sp, false); saveLayout(); }
+    refresh(); $('pc').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  }
+  function stopEdit(){ editIdx = -1; $('editBar').hidden = true; refresh(); }
+  $('editCancel').addEventListener('click', stopEdit);
+  $('editSave').addEventListener('click', function(){
+    var e = batch[editIdx]; if(!e){ stopEdit(); return; }
+    var v = singleVals(); if(isEmpty(v)){ setStatus(T('typeFirst')); return; }
+    var rows = $('list').value.split(/\r?\n/); rows[e.src] = serialize(v); $('list').value = rows.join('\n');
+    var no = editIdx + 1; stopEdit(); build(true); saveDraft(); setStatus(T('updated', {n: no}));
+  });
+  $('list').addEventListener('input', function(){ if(editIdx >= 0){ editIdx = -1; $('editBar').hidden = true; } saveDraft(); });
+
+  /* ======================= Excel / CSV import ======================= */
+  function inflateRaw(u8){
+    return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()
+      .then(function(ab){ return new Uint8Array(ab); });
+  }
+  function unzip(buf){                       // → {name: Promise<Uint8Array>}
+    var u = new Uint8Array(buf), dv = new DataView(buf), e = -1;
+    for(var i = u.length - 22; i >= Math.max(0, u.length - 70000); i--){ if(dv.getUint32(i, true) === 0x06054b50){ e = i; break; } }
+    if(e < 0) throw new Error(T('notXlsx'));
+    var n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true), out = {}, dec = new TextDecoder();
+    for(var k = 0; k < n; k++){
+      if(dv.getUint32(p, true) !== 0x02014b50) break;
+      var method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+      var nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+      var name = dec.decode(u.subarray(p + 46, p + 46 + nl));
+      var ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+      (function(data, m){ out[name] = function(){ return m === 0 ? Promise.resolve(data) : inflateRaw(data); }; })(u.subarray(ds, ds + csize), method);
+      p += 46 + nl + xl + cl;
+    }
+    return out;
+  }
+  function xml(u8){ return new DOMParser().parseFromString(new TextDecoder().decode(u8), 'application/xml'); }
+  function kids(node, tag){ return Array.prototype.filter.call(node.getElementsByTagName('*'), function(x){ return x.localName === tag; }); }
+  function colNum(ref){ var m = /^([A-Z]+)/.exec(ref || ''), c = 0; if(!m) return -1; for(var i = 0; i < m[1].length; i++) c = c * 26 + m[1].charCodeAt(i) - 64; return c - 1; }
+  function colName(n){ var s = ''; n++; while(n > 0){ var r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; }
+  function readXlsx(buf){
+    var z = unzip(buf);
+    function get(path){ return z[path] ? z[path]().then(xml) : Promise.resolve(null); }
+    return Promise.all([get('xl/workbook.xml'), get('xl/_rels/workbook.xml.rels'), get('xl/sharedStrings.xml')]).then(function(r){
+      var wb = r[0], rels = r[1], ss = r[2];
+      if(!wb) throw new Error(T('notXlsx'));
+      var strings = ss ? kids(ss, 'si').map(function(si){
+        return kids(si, 't').filter(function(t){ return t.parentNode.localName !== 'rPh'; }).map(function(t){ return t.textContent; }).join('');
+      }) : [];
+      var target = {};
+      if(rels) kids(rels, 'Relationship').forEach(function(x){ target[x.getAttribute('Id')] = x.getAttribute('Target'); });
+      var sheets = kids(wb, 'sheet').map(function(sh, i){
+        var rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+        var tg = target[rid] || ('worksheets/sheet' + (i + 1) + '.xml');
+        var path = tg.charAt(0) === '/' ? tg.slice(1) : 'xl/' + tg.replace(/^\.\//, '');
+        return {name: sh.getAttribute('name'), path: path};
+      });
+      return Promise.all(sheets.map(function(sh){
+        return get(sh.path).then(function(doc){
+          var rows = [];
+          if(doc) kids(doc, 'row').forEach(function(row){
+            var arr = [];
+            kids(row, 'c').forEach(function(c, ci){
+              var col = colNum(c.getAttribute('r')); if(col < 0) col = ci;
+              var tp = c.getAttribute('t'), v = kids(c, 'v')[0], val = '';
+              if(tp === 's') val = v ? (strings[+v.textContent] || '') : '';
+              else if(tp === 'inlineStr') val = kids(c, 't').map(function(x){ return x.textContent; }).join('');
+              else val = v ? v.textContent : '';
+              arr[col] = clean(val);
+            });
+            for(var q = 0; q < arr.length; q++) if(arr[q] == null) arr[q] = '';
+            if(arr.some(Boolean)) rows.push(arr);
+          });
+          return {name: sh.name, rows: rows};
+        });
+      }));
     });
   }
-  $('zipJpg').addEventListener('click', function(){ zipAll('jpg'); });
-  $('zipPdf').addEventListener('click', function(){ zipAll('pdf'); });
+  function readCsv(text){
+    text = text.replace(/^\uFEFF/, '');
+    var first = text.split(/\r?\n/)[0] || '';
+    var d = (first.match(/\t/g) || []).length ? '\t' : ((first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',');
+    var rows = [], row = [], f = '', q = false;
+    for(var i = 0; i < text.length; i++){
+      var ch = text[i];
+      if(q){ if(ch === '"'){ if(text[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += ch; }
+      else if(ch === '"') q = true;
+      else if(ch === d){ row.push(clean(f)); f = ''; }
+      else if(ch === '\n' || ch === '\r'){ if(ch === '\r' && text[i + 1] === '\n') i++; row.push(clean(f)); f = ''; if(row.some(Boolean)) rows.push(row); row = []; }
+      else f += ch;
+    }
+    row.push(clean(f)); if(row.some(Boolean)) rows.push(row);
+    return [{name: 'CSV', rows: rows}];
+  }
 
-  /* ---------- init ---------- */
-  tplReady = setTemplate(LIVE_TPL_URL, 'template.jpg', false).then(function(r){
-    if(r && r.warn) tplMsg(r.note, true);
-    refresh();
-  }).catch(function(e){
-    setStatus(e.message);
+  var imp = null;
+  function impSheet(){ return imp.sheets[+$('impSheet').value || 0]; }
+  function looksHeader(r){
+    var words = ['no', 'no.', 'name', 'nama', 'company', 'perusahaan', '公司', '公司名称', '姓名', 'guest', 'tamu'];
+    ev.fields.forEach(function(f){ words.push(f.id.toLowerCase(), (f.label.en || '').toLowerCase(), (f.label.id || '').toLowerCase(), f.label.zh || ''); });
+    return r && r.some(function(v){ return words.indexOf(clean(v).toLowerCase()) > -1; });
+  }
+  function impCols(){
+    var map = $('impMap'); map.querySelectorAll('.impf').forEach(function(x){ x.remove(); });
+    var sh = impSheet(), hd = $('impHead').checked, w = sh.rows.reduce(function(m, r){ return Math.max(m, r.length); }, 0), head = hd ? sh.rows[0] || [] : [], body = sh.rows.slice(hd ? 1 : 0);
+    var opts = [['-1', T('none')]];
+    for(var c = 0; c < w; c++){ var smp = (head[c] || (body[0] || [])[c] || '').slice(0, 28); opts.push([String(c), colName(c) + (smp ? ' – ' + smp : '')]); }
+    var usedCol = {};
+    ev.fields.forEach(function(f, fi){
+      var cand = [f.id, f.label.en, f.label.id, f.label.zh].filter(Boolean).map(function(s){ return s.toLowerCase(); }), guess = -1;
+      head.forEach(function(h, ci){ if(guess < 0 && !usedCol[ci] && cand.indexOf(clean(h).toLowerCase()) > -1) guess = ci; });
+      if(guess < 0){
+        for(var ci = 0; ci < w && guess < 0; ci++){
+          if(usedCol[ci]) continue;
+          var vals = body.map(function(r){ return r[ci] || ''; }).filter(Boolean);
+          if(vals.length && vals.filter(function(v){ return /^[\d.,\s]+$/.test(v); }).length / vals.length < 0.5) guess = ci;
+        }
+      }
+      if(guess > -1) usedCol[guess] = 1;
+      var d = document.createElement('div'); d.className = 'field impf';
+      var lb = document.createElement('label'); lb.textContent = T('impCol', {f: f.label[LANG] || f.label.en || f.id});
+      var sel = document.createElement('select'); sel.className = 'impc'; sel.dataset.f = f.id;
+      opts.forEach(function(o){ var e = document.createElement('option'); e.value = o[0]; e.textContent = o[1]; sel.appendChild(e); });
+      sel.value = String(guess); sel.addEventListener('change', impInfo);
+      d.appendChild(lb); d.appendChild(sel); map.appendChild(d);
+    });
+    impInfo();
+  }
+  function impRows(){
+    var sh = impSheet(), sels = {};
+    document.querySelectorAll('#impMap select.impc').forEach(function(s){ sels[s.dataset.f] = +s.value; });
+    return sh.rows.slice($('impHead').checked ? 1 : 0).map(function(r){
+      var v = {}; ev.fields.forEach(function(f){ v[f.id] = sels[f.id] >= 0 ? clean(r[sels[f.id]]) : ''; });
+      return isEmpty(v) ? '' : serialize(v);
+    }).filter(Boolean);
+  }
+  function impInfo(){ var r = impRows(); $('impInfo').textContent = T('impInfo', {n: r.length}) + (r.length ? ' · ' + T('eg') + ' ' + r.slice(0, 3).join('  ·  ') : ''); }
+  function openImport(name, sheets){
+    imp = {sheets: sheets.filter(function(s){ return s.rows.length; })};
+    if(!imp.sheets.length){ setStatus(T('noData', {f: name})); return; }
+    $('impName').textContent = name;
+    var sel = $('impSheet'); sel.textContent = '';
+    imp.sheets.forEach(function(s, i){ var o = document.createElement('option'); o.value = i; o.textContent = s.name + ' (' + s.rows.length + ')'; sel.appendChild(o); });
+    $('impSheetF').hidden = imp.sheets.length < 2;
+    $('impHead').checked = looksHeader(imp.sheets[0].rows[0]);
+    impCols(); $('impBox').hidden = false;
+  }
+  $('impBtn').addEventListener('click', function(){ $('impFile').click(); });
+  $('impFile').addEventListener('change', function(){
+    var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+    setStatus(T('reading', {f: f.name}));
+    var p = /\.xls$/i.test(f.name) ? Promise.reject(new Error(T('oldXls'))) : /\.(csv|txt)$/i.test(f.name) ? f.text().then(readCsv) : f.arrayBuffer().then(readXlsx);
+    p.then(function(sh){ setStatus(''); openImport(f.name, sh); }).catch(function(e){ setStatus(T('impFail') + e.message); });
+  });
+  $('impSheet').addEventListener('change', function(){ $('impHead').checked = looksHeader(impSheet().rows[0]); impCols(); });
+  $('impHead').addEventListener('change', impCols);
+  $('impCancel').addEventListener('click', function(){ $('impBox').hidden = true; });
+  function impApply(replace){
+    var r = impRows(); if(!r.length){ setStatus(T('nothingImp')); return; }
+    var cur = replace ? '' : $('list').value.replace(/\s+$/, '');
+    $('list').value = (cur ? cur + '\n' : '') + r.join('\n');
+    $('impBox').hidden = true; if(editIdx >= 0){ editIdx = -1; $('editBar').hidden = true; }
+    build(false); saveDraft();
+  }
+  $('impReplace').addEventListener('click', function(){ impApply(true); });
+  $('impAdd').addEventListener('click', function(){ impApply(false); });
+
+  /* ======================= settings, drafts, project ======================= */
+  var SET_IDS = ['scale', 'quality', 'showQr', 'capLang'];
+  var SET_DEF = {scale: '1', quality: '0.88', showQr: '1', capLang: 'en'};
+  function saveSettings(){ var o = {}; SET_IDS.forEach(function(id){ o[id] = $(id).value; }); ls('inv_settings', o); }
+  function applySettings(o){ SET_IDS.forEach(function(id){ if(o && o[id] != null) $(id).value = o[id]; }); }
+  applySettings(Object.assign({}, SET_DEF, ls('inv_settings') || {}));
+  SET_IDS.forEach(function(id){ if(id !== 'capLang') $(id).addEventListener('change', function(){ saveSettings(); syncOutInfo(); refresh(); if(!$('batchOut').hidden) build(true); }); });
+  $('resetSet').addEventListener('click', function(){ applySettings(SET_DEF); saveSettings(); syncOutInfo(); syncCaption(); refresh(); });
+  function syncOutInfo(){ if(!ev) return; var s = settings(); $('outInfo').textContent = T('outInfo', {w: Math.round(ev.width * s.scale), h: Math.round(ev.height * s.scale), lw: Math.min(1080, ev.width)}); }
+  var draftTimer = 0, restored = false;
+  function saveDraft(){
+    if(!ev) return;
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(function(){ ls('inv_draft_' + ev.id, {single: singleVals(), list: $('list').value}); }, 300);
+  }
+  function restoreDraft(){
+    var d = ls('inv_draft_' + ev.id) || {};
+    ev.fields.forEach(function(f){ var el = $('fv_' + f.id); if(el) el.value = (d.single && d.single[f.id]) || ''; });
+    $('list').value = d.list || '';
+    if(!restored && (d.list || '').trim()){ restored = true; setTimeout(function(){ setStatus(T('draftBack')); }, 50); }
+  }
+  $('saveProj').addEventListener('click', function(){
+    if(!ev) return;
+    var caps = {}; ['en', 'id', 'zh'].forEach(function(l){ var o = ls('inv_cap_' + ev.id + '_' + l); if(o != null) caps[l] = o; });
+    var p = {app: 'weichai-invitation', version: VERSION, saved: new Date().toISOString(), event: ev.id, settings: (function(){ var o = {}; SET_IDS.forEach(function(id){ o[id] = $(id).value; }); return o; })(),
+             single: singleVals(), list: $('list').value, captions: caps};
+    var d = new Date(), st = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    save(new Blob([JSON.stringify(p, null, 2)], {type: 'application/json'}), 'Invitation project ' + safe(ev.id) + ' ' + st + '.json');
+    setStatus(T('projSaved'));
+  });
+  $('openProj').addEventListener('click', function(){ $('projFile').click(); });
+  $('projFile').addEventListener('change', function(){
+    var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+    f.text().then(function(txt){
+      var p = JSON.parse(txt);
+      if(!p || p.app !== 'weichai-invitation') throw new Error(T('projBad'));
+      var go = (p.event && p.event !== ev.id && events.some(function(e){ return e.id === p.event; })) ? openEvent(p.event) : Promise.resolve();
+      return go.then(function(){
+        var note = p.event && p.event !== ev.id ? T('projNoEvent', {e: p.event}) : T('projLoaded', {f: f.name});
+        applySettings(p.settings || {}); saveSettings(); syncOutInfo();
+        Object.keys(p.captions || {}).forEach(function(l){ ls('inv_cap_' + ev.id + '_' + l, p.captions[l]); });
+        ev.fields.forEach(function(fl){ var el = $('fv_' + fl.id); if(el) el.value = (p.single && p.single[fl.id]) || ''; });
+        $('list').value = p.list || '';
+        if(editIdx >= 0){ editIdx = -1; $('editBar').hidden = true; }
+        saveDraft(); refresh(); syncCaption();
+        if($('list').value.trim()) build(true); else $('batchOut').hidden = true;
+        setStatus(note);
+      });
+    }).catch(function(e){ setStatus(e instanceof SyntaxError ? T('projBad') : e.message); });
+  });
+
+  /* ======================= event selector ======================= */
+  $('eventSel').addEventListener('change', function(){
+    var id = $('eventSel').value; if(id === '_local' || (ev && id === ev.id && !events.some(function(e){ return e.id === id; }))) return;
+    openEvent(id).then(function(){ var u = new URL(location.href); u.searchParams.set('event', id); history.replaceState(null, '', u); })
+      .catch(function(){ showErr(T('loadFail')); });
+  });
+  $('copyLink').addEventListener('click', function(){
+    var u = new URL(location.href); u.search = ''; u.searchParams.set('event', ev.id); copyText(u.toString(), $('copyLink'));
+  });
+  function showErr(t){ var b = $('loadErr'); b.textContent = t; b.hidden = !t; }
+
+  /* ======================= preview toggle ======================= */
+  var pvOn = ls('inv_pv') !== false;
+  function showPreview(on){ pvOn = on; $('pvBody').hidden = !on; $('pvToggle').textContent = on ? T('hidePv') : T('showPv'); ls('inv_pv', on); }
+  $('pvToggle').addEventListener('click', function(){ showPreview($('pvBody').hidden); });
+
+  /* ======================= panels: collapse, move, drag ======================= */
+  var DEFAULT_LAYOUT = {L: ['single', 'caption'], R: ['event', 'multi', 'output', 'admin', 'fonts'], collapsed: {}};
+  var zones = {L: $('zoneL'), R: $('zoneR')};
+  function panelEl(key){ return document.querySelector('.panel[data-panel="' + key + '"]'); }
+  function allPanels(){ return Array.prototype.slice.call(document.querySelectorAll('.panel')); }
+  function setCollapsed(p, on){ p.classList.toggle('collapsed', on); p.querySelector('.pcol').setAttribute('aria-expanded', on ? 'false' : 'true'); }
+  function saveLayout(){
+    var L = {L: [], R: [], collapsed: {}};
+    ['L', 'R'].forEach(function(z){ zones[z].querySelectorAll(':scope > .panel').forEach(function(p){ L[z].push(p.dataset.panel); }); });
+    allPanels().forEach(function(p){ if(p.classList.contains('collapsed')) L.collapsed[p.dataset.panel] = 1; });
+    ls('inv_layout', L);
+  }
+  function applyLayout(L){
+    var seen = {};
+    ['L', 'R'].forEach(function(z){ (L[z] || []).forEach(function(k){ var p = panelEl(k); if(p && !seen[k]){ zones[z].appendChild(p); seen[k] = 1; } }); });
+    allPanels().forEach(function(p){ if(!seen[p.dataset.panel]) zones.R.appendChild(p); setCollapsed(p, !!(L.collapsed || {})[p.dataset.panel]); });
+  }
+  var lay = ls('inv_layout'); if(lay) applyLayout(lay);
+  var dragEl = null;
+  allPanels().forEach(function(p){
+    p.querySelector('.pcol').addEventListener('click', function(e){ e.stopPropagation(); setCollapsed(p, !p.classList.contains('collapsed')); saveLayout(); if(p.dataset.panel === 'admin') refresh(); });
+    p.querySelector('.pmove').addEventListener('click', function(e){
+      e.stopPropagation();
+      if(p.parentNode === zones.L) zones.R.insertBefore(p, zones.R.firstChild); else zones.L.appendChild(p);
+      saveLayout(); p.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    });
+    p.querySelector('.phead h2').addEventListener('dblclick', function(){ setCollapsed(p, !p.classList.contains('collapsed')); saveLayout(); });
+    var h = p.querySelector('.phead');
+    h.addEventListener('dragstart', function(e){
+      if(e.target.closest && e.target.closest('button')){ e.preventDefault(); return; }
+      dragEl = p; p.classList.add('dragging'); document.body.classList.add('dragging');
+      try{ e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', p.dataset.panel); }catch(_){}
+    });
+    h.addEventListener('dragend', function(){ p.classList.remove('dragging'); document.body.classList.remove('dragging'); zones.L.classList.remove('over'); zones.R.classList.remove('over'); dragEl = null; saveLayout(); });
+  });
+  ['L', 'R'].forEach(function(z){
+    var zone = zones[z];
+    zone.addEventListener('dragover', function(e){
+      if(!dragEl) return; e.preventDefault();
+      zones.L.classList.toggle('over', zone === zones.L); zones.R.classList.toggle('over', zone === zones.R);
+      var after = null;
+      zone.querySelectorAll(':scope > .panel:not(.dragging)').forEach(function(p){ var r = p.getBoundingClientRect(); if(!after && e.clientY < r.top + r.height / 2) after = p; });
+      if(after) zone.insertBefore(dragEl, after); else zone.appendChild(dragEl);
+    });
+    zone.addEventListener('drop', function(e){ e.preventDefault(); });
+  });
+  $('expandAll').addEventListener('click', function(){ allPanels().forEach(function(p){ setCollapsed(p, false); }); saveLayout(); refresh(); });
+  $('collapseAll').addEventListener('click', function(){ allPanels().forEach(function(p){ setCollapsed(p, true); }); saveLayout(); refresh(); });
+  $('resetLayout').addEventListener('click', function(){ applyLayout(DEFAULT_LAYOUT); saveLayout(); refresh(); });
+
+  /* ======================= fonts panel ======================= */
+  function fillFontBtns(){
+    var b = $('fontBtns'); b.textContent = '';
+    [['geo', 'Geologica'], ['hos', 'HarmonyOS Sans SC']].forEach(function(x){
+      WEIGHTS.forEach(function(w){
+        var file = FONT_FILES[x[0]][w]; if(x[0] === 'hos' && w === 600) return;
+        var a = document.createElement('a'); a.className = 'btnlink'; a.href = 'fonts/' + file; a.download = file;
+        a.textContent = x[1] + ' ' + {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 900: 'Black'}[w];
+        b.appendChild(a);
+      });
+    });
+  }
+
+  /* ======================= admin: design editor (?admin) ======================= */
+  var adSel = 0, adImgBlob = null, adImgName = '';
+  function adminOpen(){ var p = $('adminPanel'); return ADMIN && p && !p.hidden && !p.classList.contains('collapsed'); }
+  function drawOverlay(ctx){
+    var lw = Math.max(1.5, ev.width / 500);
+    ev.fields.forEach(function(f, i){
+      ctx.save(); ctx.lineWidth = lw; ctx.setLineDash([lw * 4, lw * 3]);
+      ctx.strokeStyle = i === adSel ? '#ff2d87' : 'rgba(55,86,168,.9)';
+      ctx.strokeRect(f.x, f.y, f.w, f.h);
+      ctx.setLineDash([]); ctx.fillStyle = i === adSel ? '#ff2d87' : 'rgba(55,86,168,.9)';
+      var hs = lw * 6; ctx.fillRect(f.x + f.w - hs, f.y + f.h - hs, hs, hs);
+      ctx.font = '600 ' + Math.max(12, ev.width / 70) + 'px sans-serif'; ctx.fillText(f.id, f.x + 2, f.y - lw * 3);
+      ctx.restore();
+    });
+    if(ev.qr.on){
+      var q = ev.qr; ctx.save(); ctx.lineWidth = lw; ctx.setLineDash([lw * 4, lw * 3]);
+      ctx.strokeStyle = adSel === 'qr' ? '#ff2d87' : 'rgba(0,150,90,.9)'; ctx.strokeRect(q.x, q.y, q.size, q.size);
+      ctx.setLineDash([]); ctx.fillStyle = ctx.strokeStyle; var hs2 = lw * 6; ctx.fillRect(q.x + q.size - hs2, q.y + q.size - hs2, hs2, hs2);
+      ctx.restore();
+    }
+  }
+  function adSave(){ ls('inv_admin_draft', ev); }
+  function adChanged(){ adSave(); syncEventInfo(); refresh(); if(!$('batchOut').hidden) build(true); }
+  function adminLoad(){
+    $('adId').value = ev.id || ''; $('adSize').value = ev.width + ' × ' + ev.height + ' px';
+    [['adNameEn', 'name', 'en'], ['adNameId', 'name', 'id'], ['adNameZh', 'name', 'zh'], ['adDateEn', 'dateText', 'en'], ['adDateId', 'dateText', 'id'], ['adDateZh', 'dateText', 'zh'],
+     ['adCapEn', 'captions', 'en'], ['adCapId', 'captions', 'id'], ['adCapZh', 'captions', 'zh']].forEach(function(a){ $(a[0]).value = ev[a[1]][a[2]] || ''; });
+    $('adGuests').value = guestsText || (ev.fields.map(function(f){ return f.id; }).join(',') + '\n');
+    if(adSel !== 'qr' && adSel >= ev.fields.length) adSel = 0;
+    adminForm();
+  }
+  function inp(label, value, type, on, attrs){
+    var d = document.createElement('div'); d.className = 'field';
+    var lb = document.createElement('label'); lb.textContent = label; d.appendChild(lb);
+    var el;
+    if(type === 'select'){ el = document.createElement('select'); attrs.forEach(function(o){ var e = document.createElement('option'); e.value = o[0]; e.textContent = o[1]; el.appendChild(e); }); el.value = String(value); }
+    else if(type === 'check'){ d.className = 'field'; lb.className = 'opt'; el = document.createElement('input'); el.type = 'checkbox'; el.checked = !!value; lb.textContent = ''; lb.appendChild(el); lb.appendChild(document.createTextNode(' ' + label)); el.addEventListener('change', function(){ on(el.checked); }); return d; }
+    else { el = document.createElement('input'); el.type = type; el.value = value; if(attrs) Object.keys(attrs).forEach(function(k){ el.setAttribute(k, attrs[k]); }); }
+    el.addEventListener(type === 'select' ? 'change' : 'input', function(){ on(type === 'number' ? parseFloat(el.value) : el.value); });
+    d.appendChild(el); return d;
+  }
+  function adminForm(){
+    var tabs = $('adFieldTabs'); tabs.textContent = '';
+    ev.fields.forEach(function(f, i){
+      var b = document.createElement('button'); b.className = 'sm' + (adSel === i ? ' on' : ''); b.textContent = f.id;
+      b.addEventListener('click', function(){ adSel = i; adminForm(); refresh(); }); tabs.appendChild(b);
+    });
+    var add = document.createElement('button'); add.className = 'sm'; add.textContent = T('adAddField');
+    add.addEventListener('click', function(){
+      var n = 2, id = 'field2'; while(ev.fields.some(function(f){ return f.id === id; })) id = 'field' + (++n);
+      var nf = defaultField(id); nf.label = {en: 'Guest name', id: 'Nama tamu', zh: '嘉宾姓名'}; nf.required = false;
+      nf.x = Math.round(ev.width * 0.1); nf.y = Math.round(ev.height * 0.6); nf.w = Math.round(ev.width * 0.8); nf.h = Math.round(ev.height * 0.03);
+      nf.size = Math.round(nf.h * 0.6); nf.min = Math.round(nf.h * 0.3);
+      ev.fields.push(nf); adSel = ev.fields.length - 1; buildFieldInputs(); restoreDraft(); adminForm(); adChanged();
+    });
+    tabs.appendChild(add);
+    var form = $('adFieldForm'); form.textContent = '';
+    var f = ev.fields[adSel];
+    if(f){
+      var set = function(k, after){ return function(v){ if(typeof v === 'number' && !isFinite(v)) return; f[k] = v; if(after) after(); adChanged(); }; };
+      var row = function(){ var r = document.createElement('div'); r.className = 'row'; for(var i = 0; i < arguments.length; i++) r.appendChild(arguments[i]); form.appendChild(r); };
+      row(inp(T('fId'), f.id, 'text', function(v){ v = v.replace(/[^a-z0-9_]/gi, '').toLowerCase(); if(v && !ev.fields.some(function(o){ return o !== f && o.id === v; })){ f.id = v; buildFieldInputs(); restoreDraft(); adChanged(); adminFormTabsOnly(); } }),
+          inp(T('fLabel') + ' · EN', f.label.en || '', 'text', function(v){ f.label.en = v; buildFieldInputsKeep(); adChanged(); }),
+          inp(T('fLabel') + ' · ID', f.label.id || '', 'text', function(v){ f.label.id = v; buildFieldInputsKeep(); adChanged(); }),
+          inp(T('fLabel') + ' · 中文', f.label.zh || '', 'text', function(v){ f.label.zh = v; buildFieldInputsKeep(); adChanged(); }));
+      var bx = document.createElement('div'); bx.className = 'field';
+      var bl = document.createElement('label'); bl.textContent = T('fBox'); bx.appendChild(bl);
+      var b4 = document.createElement('div'); b4.className = 'quad';
+      ['x', 'y', 'w', 'h'].forEach(function(k){ var e = document.createElement('input'); e.type = 'number'; e.value = Math.round(f[k]); e.id = 'adBox_' + k; e.addEventListener('input', function(){ var v = parseFloat(e.value); if(isFinite(v)){ f[k] = v; adChanged(); } }); b4.appendChild(e); });
+      bx.appendChild(b4); form.appendChild(bx);
+      row(inp(T('fStyle'), f.style, 'select', set('style', adminForm), [['pill', T('stPill')], ['box', T('stBox')], ['text', T('stText')]]),
+          inp(T('fColor'), f.color, 'color', set('color')),
+          inp(T('fRadius'), f.radius, 'number', set('radius'), {min: 0, step: 1}));
+      if(f.style !== 'text') row(inp(T('fStops'), (f.stops || []).join(', '), 'text', function(v){ f.stops = v.split(/[,\s]+/).filter(function(c){ return /^#?[0-9a-f]{3,8}$/i.test(c); }).map(function(c){ return c[0] === '#' ? c : '#' + c; }); adChanged(); }));
+      row(inp(T('fFont'), f.font, 'select', set('font'), [['geo', 'Geologica (Latin first)'], ['hos', 'HarmonyOS Sans SC (中文 first)']]),
+          inp(T('fWeight'), f.weight, 'select', function(v){ f.weight = +v; adChanged(); }, WEIGHTS.map(function(w){ return [String(w), w + ' ' + {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 900: 'Black'}[w]]; })),
+          inp(T('fAlign'), f.align, 'select', set('align'), [['center', T('alCenter')], ['left', T('alLeft')], ['right', T('alRight')]]));
+      row(inp(T('fSize'), f.size, 'number', set('size'), {min: 4, step: 0.5}),
+          inp(T('fMin'), f.min, 'number', set('min'), {min: 1, step: 0.5}),
+          inp(T('fTrack'), f.track, 'number', set('track'), {step: 5}),
+          inp(T('fPad'), f.pad, 'number', set('pad'), {min: 0, max: 40, step: 0.25}),
+          inp(T('fLines'), f.maxLines, 'select', function(v){ f.maxLines = +v; adChanged(); }, [['1', '1'], ['2', '2']]));
+      row(inp(T('fCaps'), f.caps, 'check', set('caps')), inp(T('fReq'), f.required, 'check', set('required', buildFieldInputsKeep)));
+      if(ev.fields.length > 1){
+        var del = document.createElement('button'); del.className = 'sm danger'; del.textContent = T('adDelField');
+        del.addEventListener('click', function(){ ev.fields.splice(adSel, 1); adSel = 0; buildFieldInputs(); restoreDraft(); adminForm(); adChanged(); });
+        form.appendChild(del);
+      }
+    }
+    // QR form
+    var q = ev.qr, qf = $('adQrForm'); qf.textContent = '';
+    var qrow = function(){ var r = document.createElement('div'); r.className = 'row'; for(var i = 0; i < arguments.length; i++) r.appendChild(arguments[i]); qf.appendChild(r); };
+    qrow(inp(T('qOn'), q.on, 'check', function(v){ q.on = v; if(v && adSel !== 'qr') adSel = 'qr'; adminForm(); adChanged(); }));
+    if(q.on){
+      var setq = function(k){ return function(v){ if(typeof v === 'number' && !isFinite(v)) return; q[k] = v; adChanged(); }; };
+      qrow(inp(T('qText'), q.text, 'text', setq('text')));
+      var qb = document.createElement('div'); qb.className = 'field';
+      var ql = document.createElement('label'); ql.textContent = T('qBox'); qb.appendChild(ql);
+      var q3 = document.createElement('div'); q3.className = 'quad';
+      ['x', 'y', 'size'].forEach(function(k){ var e = document.createElement('input'); e.type = 'number'; e.value = Math.round(q[k]); e.id = 'adQ_' + k; e.addEventListener('input', function(){ var v = parseFloat(e.value); if(isFinite(v)){ q[k] = v; adChanged(); } }); q3.appendChild(e); });
+      qb.appendChild(q3); qf.appendChild(qb);
+      qrow(inp(T('qFg'), q.fg, 'color', setq('fg')), inp(T('qBg'), q.bg, 'color', setq('bg')), inp(T('qQuiet'), q.quiet, 'number', setq('quiet'), {min: 0, max: 8, step: 1}));
+      var sel = document.createElement('button'); sel.className = 'sm' + (adSel === 'qr' ? ' on' : ''); sel.textContent = adSel === 'qr' ? '✓ QR' : 'Select QR to drag';
+      sel.addEventListener('click', function(){ adSel = 'qr'; adminForm(); refresh(); }); qf.appendChild(sel);
+    }
+  }
+  function adminFormTabsOnly(){ var tabs = $('adFieldTabs').querySelectorAll('button'); ev.fields.forEach(function(f, i){ if(tabs[i]) tabs[i].textContent = f.id; }); }
+  function buildFieldInputsKeep(){ var keep = singleVals(); buildFieldInputs(); ev.fields.forEach(function(f){ var el = $('fv_' + f.id); if(el) el.value = keep[f.id] || ''; }); }
+  function syncBoxInputs(){
+    var f = ev.fields[adSel];
+    if(f) ['x', 'y', 'w', 'h'].forEach(function(k){ var e = $('adBox_' + k); if(e) e.value = Math.round(f[k]); });
+    if(adSel === 'qr') ['x', 'y', 'size'].forEach(function(k){ var e = $('adQ_' + k); if(e) e.value = Math.round(ev.qr[k]); });
+  }
+  function adminInit(){
+    [['adNameEn', 'name', 'en'], ['adNameId', 'name', 'id'], ['adNameZh', 'name', 'zh'], ['adDateEn', 'dateText', 'en'], ['adDateId', 'dateText', 'id'], ['adDateZh', 'dateText', 'zh'],
+     ['adCapEn', 'captions', 'en'], ['adCapId', 'captions', 'id'], ['adCapZh', 'captions', 'zh']].forEach(function(a){
+      $(a[0]).addEventListener('input', function(){ ev[a[1]][a[2]] = $(a[0]).value; adSave(); syncEventInfo(); syncCaption(); });
+    });
+    $('adId').addEventListener('input', function(){ ev.id = $('adId').value.trim().replace(/[^a-z0-9_-]/gi, '-').toLowerCase(); adSave(); });
+    $('adGuests').addEventListener('input', function(){ guestsText = $('adGuests').value; guests = parseGuests(guestsText); syncEventInfo(); });
+    $('adImg').addEventListener('click', function(){ $('adImgFile').click(); });
+    $('adImgFile').addEventListener('change', function(){
+      var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+      var url = URL.createObjectURL(f);
+      loadImage(url).then(function(im){
+        var sx = ev.width ? im.naturalWidth / ev.width : 1, sy = ev.height ? im.naturalHeight / ev.height : 1;
+        if(Math.abs(sx - 1) > 0.001 || Math.abs(sy - 1) > 0.001){          // keep boxes at the same relative place
+          ev.fields.forEach(function(fl){ fl.x *= sx; fl.w *= sx; fl.y *= sy; fl.h *= sy; fl.size *= sy; fl.min *= sy; fl.radius *= sy; });
+          ev.qr.x *= sx; ev.qr.y *= sy; ev.qr.size *= Math.min(sx, sy);
+        }
+        img = im; ev.width = im.naturalWidth; ev.height = im.naturalHeight;
+        adImgBlob = f; adImgName = /\.png$/i.test(f.name) ? 'template.png' : 'template.jpg'; ev.image = adImgName;
+        $('adSize').value = ev.width + ' × ' + ev.height + ' px';
+        adminForm(); adChanged(); syncOutInfo(); fillEventSel();
+      });
+    });
+    $('adOpen').addEventListener('click', function(){ $('adJsonFile').click(); });
+    $('adJsonFile').addEventListener('change', function(){
+      var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+      f.text().then(function(t){ var j = normalize(JSON.parse(t)); setEvent(j, img, guestsText); adSave(); }).catch(function(e){ setStatus(T('failed') + e.message); });
+    });
+    $('adNew').addEventListener('click', function(){
+      var d = new Date(), id = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-new-event';
+      var t = normalize({id: id, width: ev ? ev.width : 1080, height: ev ? ev.height : 1920, image: 'template.jpg', name: {en: 'New event', id: 'Acara baru', zh: '新活动'},
+        fields: [Object.assign(defaultField('company'), {x: 108, y: 1300, w: 864, h: 60, style: 'pill', stops: ['#3756A8', '#6B409C', '#C98997'], color: '#FFFFFF', size: 34, min: 16, radius: 12})],
+        captions: ev ? ev.captions : {}});
+      setEvent(t, img, 'company\n'); adSave();
+    });
+    $('adDlJson').addEventListener('click', function(){
+      var out = JSON.parse(JSON.stringify(ev)); out.app = 'weichai-invitation-template'; out.v = 2;
+      save(new Blob([JSON.stringify(out, null, 2)], {type: 'application/json'}), 'template.json');
+    });
+    $('adDlGuests').addEventListener('click', function(){ save(new Blob(['\uFEFF' + $('adGuests').value.replace(/\r?\n/g, '\r\n')], {type: 'text/csv'}), 'guests.csv'); });
+    $('adDlIndex').addEventListener('click', function(){
+      var list = events.filter(function(e){ return e.id !== ev.id; });
+      list.push({id: ev.id, name: ev.name, date: ev.date || (ev.id.match(/^\d{4}-\d{2}(-\d{2})?/) || [''])[0]});
+      list.sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); });
+      save(new Blob([JSON.stringify({events: list}, null, 2)], {type: 'application/json'}), 'index.json');
+    });
+    $('adDlImg').addEventListener('click', function(){
+      if(adImgBlob){ save(adImgBlob, adImgName); return; }
+      if(img){ var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); c.toBlob(function(b){ save(b, ev.image || 'template.jpg'); }, 'image/jpeg', 0.95); }
+    });
+    // drag boxes on the preview
+    var pc = $('pc'), drag = null;
+    function pt(e){ var r = pc.getBoundingClientRect(); return {x: (e.clientX - r.left) * ev.width / r.width, y: (e.clientY - r.top) * ev.height / r.height, s: ev.width / r.width}; }
+    function boxOf(sel){ if(sel === 'qr') return {x: ev.qr.x, y: ev.qr.y, w: ev.qr.size, h: ev.qr.size}; return ev.fields[sel]; }
+    pc.addEventListener('pointerdown', function(e){
+      if(!adminOpen() || !ev) return;
+      var p = pt(e), hit = null, hs = 14 * p.s;
+      var order = (ev.qr.on ? ['qr'] : []).concat(ev.fields.map(function(_, i){ return i; }));
+      if(adSel !== null) order.unshift(adSel);
+      for(var i = 0; i < order.length && !hit; i++){
+        var b = boxOf(order[i]); if(!b) continue;
+        if(p.x >= b.x - hs && p.x <= b.x + b.w + hs && p.y >= b.y - hs && p.y <= b.y + b.h + hs) hit = order[i];
+      }
+      if(hit === null) return;
+      var bb = boxOf(hit), corner = Math.abs(p.x - (bb.x + bb.w)) < hs * 1.5 && Math.abs(p.y - (bb.y + bb.h)) < hs * 1.5;
+      if(adSel !== hit){ adSel = hit; adminForm(); }
+      drag = {sel: hit, corner: corner, sx: p.x, sy: p.y, b: {x: bb.x, y: bb.y, w: bb.w, h: bb.h}};
+      pc.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    pc.addEventListener('pointermove', function(e){
+      if(!drag) { if(adminOpen()) pc.style.cursor = 'crosshair'; return; }
+      var p = pt(e), dx = p.x - drag.sx, dy = p.y - drag.sy;
+      if(drag.sel === 'qr'){
+        if(drag.corner) ev.qr.size = Math.max(40, drag.b.w + Math.max(dx, dy)); else { ev.qr.x = drag.b.x + dx; ev.qr.y = drag.b.y + dy; }
+      } else {
+        var f = ev.fields[drag.sel];
+        if(drag.corner){ f.w = Math.max(20, drag.b.w + dx); f.h = Math.max(10, drag.b.h + dy); } else { f.x = drag.b.x + dx; f.y = drag.b.y + dy; }
+      }
+      syncBoxInputs(); refresh();
+    });
+    pc.addEventListener('pointerup', function(){ if(drag){ drag = null; adChanged(); } });
+  }
+
+
+  /* ======================= language ======================= */
+  function setLang(l){
+    LANG = l; ls('inv_lang', l); try{ localStorage.setItem('inv_lang', l); }catch(e){}
+    applyLang(); showPreview(pvOn);
+    if(ev){ var keep = singleVals(); buildFieldInputs(); ev.fields.forEach(function(f){ $('fv_' + f.id).value = keep[f.id] || ''; }); fillEventSel(); syncEventInfo(); syncOutInfo(); refresh(); if(!$('batchOut').hidden) build(true); if(imp && !$('impBox').hidden) impCols(); if(ADMIN) adminForm(); }
+  }
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); }); });
+
+  /* ======================= start ======================= */
+  applyLang(); showPreview(pvOn); fillFontBtns();
+  if(ADMIN){ $('adminPanel').hidden = false; adminInit(); }
+  loadEvents().then(function(){
+    var want = new URLSearchParams(location.search).get('event'), last = ls('inv_event');
+    var id = events.some(function(e){ return e.id === want; }) ? want : events.some(function(e){ return e.id === last; }) ? last : (events[0] && events[0].id);
+    if(!id) throw new Error('no events');
+    return openEvent(id);
+  }).catch(function(){
+    showErr(T('loadFail'));
+    if(ADMIN){ var d = ls('inv_admin_draft'); setEvent(normalize(d || {id: 'new-event', fields: [defaultField('company')]}), null, ''); }
   });
 })();
+
 </script>
 </body>
 </html>
