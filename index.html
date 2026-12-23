@@ -143,6 +143,14 @@
   .mcard p{margin:0;color:var(--ink);font-size:14px;line-height:1.55}
   .mbtns{justify-content:flex-end;margin-top:20px}
   button.dangerfill,button.dangerfill:hover{background:#d9534f;border-color:#d9534f;color:#fff}
+  .needev{display:none}
+  body.noevent .needev{display:block;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f3d9a4;color:#8a5a00;font-size:13px}
+  body.noevent [data-panel=single] .pbody > :not(.needev),
+  body.noevent [data-panel=caption] .pbody > :not(.needev),
+  body.noevent [data-panel=multi] .pbody > :not(.needev),
+  body.noevent [data-panel=output] .pbody > :not(.needev){opacity:.35;pointer-events:none;user-select:none}
+  body.noevent [data-panel=event]{border-color:var(--accent);box-shadow:0 0 0 3px rgba(107,63,160,.15)}
+  body.noevent #saveProj,body.noevent #clearAll{opacity:.4;pointer-events:none}
 </style>
 </head>
 <body>
@@ -193,6 +201,7 @@
           <span class="pact"><button class="sm ghost pmove" type="button">⇄</button><button class="sm ghost pcol" type="button" aria-expanded="true">▾</button></span>
         </div>
         <div class="pbody">
+          <p class="needev"></p>
           <div id="editBar" class="editbar" hidden>
             <div class="ebtop">
               <span><span data-i18n="editing">Editing</span> <b id="editNo"></b> <span data-i18n="fromList">from the list</span></span>
@@ -217,6 +226,7 @@
           <span class="pact"><button class="sm ghost pmove" type="button">⇄</button><button class="sm ghost pcol" type="button" aria-expanded="true">▾</button></span>
         </div>
         <div class="pbody">
+          <p class="needev"></p>
           <div class="row">
             <div class="field"><label for="capLang" data-i18n="capLang">Message language</label>
               <select id="capLang"><option value="en">English</option><option value="id">Bahasa Indonesia</option><option value="zh">中文</option></select>
@@ -254,7 +264,8 @@
             <select id="eventSel"></select>
           </div>
           <p class="hint" id="eventInfo"></p>
-          <div class="btns"><button id="copyLink" class="sm" data-i18n="copyLink">Copy link to this event</button></div>
+          <div class="btns" id="copyLinkRow" hidden><button id="copyLink" class="sm" data-i18n="copyLink">Copy generator link (team only)</button></div>
+          <p class="hint" id="copyLinkNote" hidden data-i18n="copyLinkNote">Admin only. This opens the generator on this event – for colleagues, never for customers.</p>
         </div>
       </div>
 
@@ -265,6 +276,7 @@
           <span class="pact"><button class="sm ghost pmove" type="button">⇄</button><button class="sm ghost pcol" type="button" aria-expanded="true">▾</button></span>
         </div>
         <div class="pbody">
+          <p class="needev"></p>
           <div class="btns" style="margin:0 0 12px">
             <button id="guestBtn" class="primary" data-i18n="guestBtn">Pick from guest list</button>
             <button id="impBtn" data-i18n="impBtn">Import Excel / CSV…</button>
@@ -341,6 +353,7 @@
           <span class="pact"><button class="sm ghost pmove" type="button">⇄</button><button class="sm ghost pcol" type="button" aria-expanded="true">▾</button></span>
         </div>
         <div class="pbody">
+          <p class="needev"></p>
           <div class="row">
             <div class="field"><label for="scale" data-i18n="scale">Size</label>
               <select id="scale"><option value="1" data-i18n="scale1">Same as the design</option><option value="2" data-i18n="scale2">High-res 2×</option></select>
@@ -443,12 +456,12 @@
     </div>
   </div>
 </div>
-  <footer class="wm">Weichai · OOH26OSN <span class="ver">· v2.3 · 2026-12-23</span></footer>
+  <footer class="wm">Weichai · OOH26OSN <span class="ver">· v2.4 · 2026-12-23</span></footer>
 </div>
 <script>
 (function(){
   'use strict';
-  var VERSION = 'v2.3 · 2026-12-23';
+  var VERSION = 'v2.4 · 2026-12-23';
 
   /* ======================= UI text: EN / 中文 / ID ======================= */
   var I18N = {
@@ -496,7 +509,10 @@
     eventInfo: ['Design {w} × {h} px · {f} field(s){q}{g}', '设计尺寸 {w} × {h} px · {f} 个文字栏{q}{g}', 'Desain {w} × {h} px · {f} kolom teks{q}{g}'],
     withQr: [' · QR code', ' · 二维码', ' · kode QR'],
     withGuests: [' · guest list: {n}', ' · 嘉宾名单：{n}', ' · daftar tamu: {n}'],
-    copyLink: ['Copy link to this event', '复制此活动链接', 'Salin link acara ini'],
+    chooseEventOpt: ['— Choose an event —', '— 请选择活动 —', '— Pilih acara —'],
+    chooseEventFirst: ['Choose the event (design) first in the Event panel.', '请先在“活动”面板中选择活动（设计）。', 'Pilih acara (desain) dulu di panel Acara.'],
+    copyLink: ['Copy generator link (team only)', '复制生成器链接（仅限团队）', 'Salin link generator (khusus tim)'],
+    copyLinkNote: ['Admin only. This opens the generator on this event – for colleagues, never for customers.', '仅管理员可见。此链接会打开本活动的生成器 —— 仅供同事使用，切勿发给客户。', 'Khusus admin. Link ini membuka generator di acara ini – untuk rekan kerja, jangan dikirim ke customer.'],
     pMulti: ['Multiple invitations', '批量邀请函', 'Banyak undangan'],
     guestBtn: ['Pick from guest list', '从嘉宾名单选择', 'Pilih dari daftar tamu'],
     noGuests: ['This event has no guest list yet (admin: add guests.csv).', '此活动还没有嘉宾名单（管理员：请添加 guests.csv）。', 'Acara ini belum punya daftar tamu (admin: tambahkan guests.csv).'],
@@ -902,9 +918,10 @@
   }
   function fillEventSel(){
     var sel = $('eventSel'); sel.textContent = '';
+    var ph = document.createElement('option'); ph.value = ''; ph.textContent = T('chooseEventOpt'); ph.disabled = true; sel.appendChild(ph);
     events.forEach(function(e){ var o = document.createElement('option'); o.value = e.id; o.textContent = (e.name && (e.name[LANG] || e.name.en)) + (e.date ? '  ·  ' + e.date : ''); sel.appendChild(o); });
     if(ev && !events.some(function(e){ return e.id === ev.id; })){ var o = document.createElement('option'); o.value = ev.id || '_local'; o.textContent = (evName() || 'Local design') + ' (local)'; sel.appendChild(o); }
-    sel.value = ev ? (ev.id || '_local') : evId;
+    sel.value = ev ? (ev.id || '_local') : '';
   }
   function openEvent(id){
     var my = ++evLoadTok, base = 'events/' + id + '/';
@@ -919,6 +936,7 @@
   }
   function setEvent(t, im, gtext){
     ev = t; img = im; guestsText = gtext || ''; guests = parseGuests(guestsText);
+    document.body.classList.remove('noevent');
     if(editIdx >= 0){ editIdx = -1; $('editBar').hidden = true; }
     buildFieldInputs(); restoreDraft(); fillEventSel(); syncEventInfo(); syncCaption(); syncOutInfo();
     batch = []; $('batchOut').hidden = true; $('picker').hidden = true; $('impBox').hidden = true;
@@ -1587,8 +1605,10 @@
     f.text().then(function(txt){
       var p = JSON.parse(txt);
       if(!p || p.app !== 'weichai-invitation') throw new Error(T('projBad'));
-      var go = (p.event && p.event !== ev.id && events.some(function(e){ return e.id === p.event; })) ? openEvent(p.event) : Promise.resolve();
+      var known = events.some(function(e){ return e.id === p.event; });
+      var go = (p.event && (!ev || p.event !== ev.id) && known) ? openEvent(p.event) : (!ev && events[0] ? openEvent(events[0].id) : Promise.resolve());
       return go.then(function(){
+        if(!ev) throw new Error(T('chooseEventFirst'));
         var note = p.event && p.event !== ev.id ? T('projNoEvent', {e: p.event}) : T('projLoaded', {f: f.name});
         applySettings(p.settings || {}); saveSettings(); syncOutInfo();
         Object.keys(p.captions || {}).forEach(function(l){ ls('inv_cap_' + ev.id + '_' + l, p.captions[l]); });
@@ -1830,6 +1850,7 @@
     $('adImg').addEventListener('click', function(){ $('adImgFile').click(); });
     $('adImgFile').addEventListener('change', function(){
       var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+      if(!ev) setEvent(normalize({id: 'new-event', fields: [defaultField('company')]}), null, '');
       var url = URL.createObjectURL(f);
       loadImage(url).then(function(im){
         var sx = ev.width ? im.naturalWidth / ev.width : 1, sy = ev.height ? im.naturalHeight / ev.height : 1;
@@ -1904,22 +1925,45 @@
   }
 
 
+  /* ======================= no event chosen yet ======================= */
+  function showNoEvent(){
+    document.body.classList.add('noevent');
+    fillEventSel();
+    $('eventLine').textContent = T('chooseEventFirst');
+    $('eventInfo').textContent = '';
+    var cv = $('pc'); cv.width = 540; cv.height = 960;
+    var c = cv.getContext('2d');
+    c.fillStyle = '#f3f4f8'; c.fillRect(0, 0, 540, 960);
+    c.strokeStyle = '#c9cfe6'; c.setLineDash([10, 8]); c.lineWidth = 3; c.strokeRect(24, 24, 492, 912);
+    c.fillStyle = '#6b7392'; c.textAlign = 'center'; c.font = '600 26px system-ui,sans-serif';
+    wrapText(c, T('chooseEventFirst'), 270, 440, 420, 36);
+    $('meta').textContent = '';
+    document.querySelectorAll('.needev').forEach(function(n){ n.textContent = T('chooseEventFirst'); });
+  }
+  function wrapText(c, text, x, y, maxW, lh){
+    var words = text.split(' '), line = '', lines = [];
+    words.forEach(function(w){ var t = line ? line + ' ' + w : w; if(c.measureText(t).width > maxW && line){ lines.push(line); line = w; } else line = t; });
+    if(line) lines.push(line);
+    lines.forEach(function(l, i){ c.fillText(l, x, y + (i - (lines.length - 1) / 2) * lh); });
+  }
+
   /* ======================= language ======================= */
   function setLang(l){
     LANG = l; ls('inv_lang', l); try{ localStorage.setItem('inv_lang', l); }catch(e){}
     applyLang(); showPreview(pvOn); syncGridHint(); disarmClear();
+    if(!ev && document.body.classList.contains('noevent')) showNoEvent();
     if(ev){ var keep = singleVals(); buildFieldInputs(); ev.fields.forEach(function(f){ $('fv_' + f.id).value = keep[f.id] || ''; }); fillEventSel(); syncEventInfo(); syncOutInfo(); refresh(); if(!$('batchOut').hidden) build(true); if(imp && !$('impBox').hidden) impCols(); if(ADMIN) adminForm(); }
   }
   document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); }); });
 
   /* ======================= start ======================= */
   applyLang(); showPreview(pvOn); fillFontBtns();
-  if(ADMIN){ $('adminPanel').hidden = false; adminInit(); }
+  if(ADMIN){ $('adminPanel').hidden = false; $('copyLinkRow').hidden = false; $('copyLinkNote').hidden = false; adminInit(); }
   loadEvents().then(function(){
-    var want = new URLSearchParams(location.search).get('event'), last = ls('inv_event');
-    var id = events.some(function(e){ return e.id === want; }) ? want : events.some(function(e){ return e.id === last; }) ? last : (events[0] && events[0].id);
-    if(!id) throw new Error('no events');
-    return openEvent(id);
+    if(!events.length) throw new Error('no events');
+    var want = new URLSearchParams(location.search).get('event');
+    if(events.some(function(e){ return e.id === want; })) return openEvent(want);
+    showNoEvent();
   }).catch(function(){
     showErr(T('loadFail'));
     if(ADMIN){ var d = ls('inv_admin_draft'); setEvent(normalize(d || {id: 'new-event', fields: [defaultField('company')]}), null, ''); }
